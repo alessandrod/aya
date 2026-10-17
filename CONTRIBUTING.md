@@ -163,12 +163,9 @@ gh actions-lock --verify
 ```
 
 Commit `.github/workflows/actions.lock` with the workflow changes. The
-`--no-narrow` option preserves major-version references such as `@v2`; the
-lockfile records their exact commits. Dependabot groups action version bumps
-into a monthly pull request and updates the corresponding lockfile entries.
-If a tag or branch advances without changing its name, its locked commit stays
-in place. Use `gh actions-lock --relock --no-narrow` to update those pins
-manually.
+`--no-narrow` option preserves major-version references such as `@v2` while
+the lockfile records their exact commits. If a tag or branch moves, run
+`gh actions-lock --relock --no-narrow` to update the pin.
 
 ## Source References
 
