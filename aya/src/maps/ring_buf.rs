@@ -423,15 +423,14 @@ impl ProducerData {
             let header = unsafe { &*header_ptr }.load(Ordering::Acquire);
             if header & BPF_RINGBUF_BUSY_BIT != 0 {
                 Item::Busy
+            } else if header & BPF_RINGBUF_DISCARD_BIT != 0 {
+                let len = usize::try_from(header & !BPF_RINGBUF_DISCARD_BIT).unwrap();
+                Item::Discard { len }
             } else {
-                let len = usize::try_from(header & mask).unwrap();
-                if header & BPF_RINGBUF_DISCARD_BIT != 0 {
-                    Item::Discard { len }
-                } else {
-                    let data_offset = offset + usize::try_from(BPF_RINGBUF_HDR_SZ).unwrap();
-                    let data = must_get_data(data_offset, len);
-                    Item::Data(data)
-                }
+                let len = usize::try_from(header).unwrap();
+                let data_offset = offset + usize::try_from(BPF_RINGBUF_HDR_SZ).unwrap();
+                let data = must_get_data(data_offset, len);
+                Item::Data(data)
             }
         }
     }

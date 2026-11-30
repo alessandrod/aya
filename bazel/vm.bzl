@@ -80,7 +80,7 @@ def _aya_qemu_vm_test_impl(ctx):
         "-monitor",
         "none",
         "-m",
-        "1024M",
+        "5120M",
         "-smp",
         guest.smp,
     ]

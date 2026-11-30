@@ -673,8 +673,9 @@ pub(crate) fn run(opts: Options, workspace_root: &Path) -> Result<()> {
                 // only load/attach, missing runtime regressions.
                 kernel_args.push(" lsm=bpf");
                 // Ubuntu Mainline packages can make the initramfs large enough
-                // that 2G fails to unpack it, leaving a broken rootfs.
-                qemu.args(["-no-reboot", "-nographic", "-m", "3072M", "-smp", "2"])
+                // that 2G fails to unpack it, and ring_buf_discard_2gib allocates
+                // a 2 GiB ring buffer on top of the rootfs.
+                qemu.args(["-no-reboot", "-nographic", "-m", "5120M", "-smp", "2"])
                     .arg("-append")
                     .arg(kernel_args)
                     .arg("-kernel")
