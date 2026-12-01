@@ -10,7 +10,7 @@ use std::{
 
 use crate::{
     maps::{FromMapData, InnerMap, MapData, MapError, PinError, check_bounds, check_kv_size},
-    sys::{SyscallError, bpf_map_lookup_elem, bpf_map_update_elem},
+    sys::{SyscallError, bpf_map_delete_elem, bpf_map_lookup_elem, bpf_map_update_elem},
 };
 
 /// An array of eBPF maps.
@@ -107,6 +107,24 @@ impl<T: BorrowMut<MapData>, V: InnerMap> ArrayOfMaps<T, V> {
                 io_error,
             },
         )?;
+        Ok(())
+    }
+}
+
+impl<T: BorrowMut<MapData>, V> ArrayOfMaps<T, V> {
+    /// Unsets the inner map at the given index, leaving an empty slot.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`MapError::OutOfBounds`] if `index` is out of bounds,
+    /// [`MapError::SyscallError`] if `bpf_map_delete_elem` fails.
+    pub fn unset(&mut self, index: u32) -> Result<(), MapError> {
+        let data = self.inner.borrow_mut();
+        check_bounds(data, index)?;
+        bpf_map_delete_elem(data.fd().as_fd(), &index).map_err(|io_error| SyscallError {
+            call: "bpf_map_delete_elem",
+            io_error,
+        })?;
         Ok(())
     }
 }
