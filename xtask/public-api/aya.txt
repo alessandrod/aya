@@ -429,6 +429,8 @@ pub fn aya::maps::ArrayOfMaps<T, V>::is_empty(&self) -> bool
 pub fn aya::maps::ArrayOfMaps<T, V>::len(&self) -> u32
 impl<T: core::borrow::BorrowMut<aya::maps::MapData>, V: aya::maps::InnerMap> aya::maps::ArrayOfMaps<T, V>
 pub fn aya::maps::ArrayOfMaps<T, V>::set(&mut self, u32, &V, u64) -> core::result::Result<(), aya::maps::MapError>
+impl<T: core::borrow::BorrowMut<aya::maps::MapData>, V> aya::maps::ArrayOfMaps<T, V>
+pub fn aya::maps::ArrayOfMaps<T, V>::unset(&mut self, u32) -> core::result::Result<(), aya::maps::MapError>
 impl<V> aya::maps::ArrayOfMaps<aya::maps::MapData, V>
 pub fn aya::maps::ArrayOfMaps<aya::maps::MapData, V>::pin<P: core::convert::AsRef<std::path::Path>>(self, P) -> core::result::Result<(), aya::pin::PinError>
 impl<'a, V: aya::maps::InnerMap> core::convert::TryFrom<&'a aya::maps::Map> for aya::maps::ArrayOfMaps<&'a aya::maps::MapData, V>
@@ -1456,6 +1458,8 @@ pub fn aya::maps::ArrayOfMaps<T, V>::is_empty(&self) -> bool
 pub fn aya::maps::ArrayOfMaps<T, V>::len(&self) -> u32
 impl<T: core::borrow::BorrowMut<aya::maps::MapData>, V: aya::maps::InnerMap> aya::maps::ArrayOfMaps<T, V>
 pub fn aya::maps::ArrayOfMaps<T, V>::set(&mut self, u32, &V, u64) -> core::result::Result<(), aya::maps::MapError>
+impl<T: core::borrow::BorrowMut<aya::maps::MapData>, V> aya::maps::ArrayOfMaps<T, V>
+pub fn aya::maps::ArrayOfMaps<T, V>::unset(&mut self, u32) -> core::result::Result<(), aya::maps::MapError>
 impl<V> aya::maps::ArrayOfMaps<aya::maps::MapData, V>
 pub fn aya::maps::ArrayOfMaps<aya::maps::MapData, V>::pin<P: core::convert::AsRef<std::path::Path>>(self, P) -> core::result::Result<(), aya::pin::PinError>
 impl<'a, V: aya::maps::InnerMap> core::convert::TryFrom<&'a aya::maps::Map> for aya::maps::ArrayOfMaps<&'a aya::maps::MapData, V>

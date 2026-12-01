@@ -1,6 +1,7 @@
+use assert_matches::assert_matches;
 use aya::{
     Ebpf,
-    maps::{Array, ArrayOfMaps, HashOfMaps, MapData, RingBuf},
+    maps::{Array, ArrayOfMaps, HashOfMaps, MapData, MapError, RingBuf},
     programs::{UProbe, uprobe::UProbeScope},
 };
 use integration_common::btf_map_of_maps::{INNER_MAX_ENTRIES, RING_VALUE};
@@ -26,6 +27,23 @@ impl MapKind {
                 let mut outer: HashOfMaps<&mut MapData, u32, Array<MapData, u32>> =
                     ebpf.map_mut("HASH_OF_MAPS").unwrap().try_into().unwrap();
                 outer.insert(&key, inner, 0).unwrap();
+            }
+        }
+    }
+
+    fn remove_inner(self, ebpf: &mut Ebpf, key: u32) {
+        match self {
+            Self::Array => {
+                let mut outer: ArrayOfMaps<&mut MapData> =
+                    ebpf.map_mut("ARRAY_OF_MAPS").unwrap().try_into().unwrap();
+                outer.unset(key).unwrap();
+                assert_matches!(outer.get(&key, 0), Err(MapError::KeyNotFound));
+            }
+            Self::Hash => {
+                let mut outer: HashOfMaps<&mut MapData, u32> =
+                    ebpf.map_mut("HASH_OF_MAPS").unwrap().try_into().unwrap();
+                outer.remove(&key).unwrap();
+                assert_matches!(outer.get(&key, 0), Err(MapError::KeyNotFound));
             }
         }
     }
@@ -123,6 +141,14 @@ fn btf_map_of_maps(
     load_and_attach(&mut ebpf, name);
     kind.trigger_basic();
     assert_result(&ebpf, result_index, expected);
+
+    kind.remove_inner(&mut ebpf, 0);
+
+    let mut replacement = Array::create(INNER_MAX_ENTRIES, 0).unwrap();
+    replacement.set(0, &(expected + 1), 0).unwrap();
+    kind.insert_inner(&mut ebpf, 0, &replacement);
+    kind.trigger_basic();
+    assert_result(&ebpf, result_index, expected + 1);
 }
 
 #[rstest]
