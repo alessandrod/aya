@@ -9,8 +9,6 @@ on:
     - cron: 00 4 * * *
 
 env:
-  # This key is intentionally public so fork pull requests can use BuildBuddy.
-  BUILDBUDDY_API_KEY: 5CeVmFS0jDnutd00x9Xl
   CARGO_TERM_COLOR: always
 
 concurrency:
@@ -52,13 +50,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Check production targets without dev dependencies
+        # Downstream modules omit dev dependencies and resolve their own lockfile.
+        run: bazel query --config=ci '//aya + //ebpf/aya-ebpf' --ignore_dev_dependency --lockfile_mode=off
+
       - name: Test
         run: |
           set -euo pipefail
           # The default JVM heap is under 2 GB on 7 GB macOS runners.
-          bazel --host_jvm_args=-Xmx4g test //... \
-            --config=remote \
-            --remote_header=x-buildbuddy-api-key="$BUILDBUDDY_API_KEY"
+          bazel --host_jvm_args=-Xmx4g test --config=ci //...
 
   codegen:
     needs: prepare

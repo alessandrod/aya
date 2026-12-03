@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 from pathlib import Path
 
@@ -30,6 +31,7 @@ def buildozer(*commands: str) -> str:
         [
             "bazel",
             "run",
+            *(["--config=ci"] if os.environ.get("GITHUB_ACTIONS") == "true" else []),
             "--lockfile_mode=error",
             "@buildifier_prebuilt//:buildozer",
             "--",
