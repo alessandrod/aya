@@ -55,7 +55,10 @@ jobs:
       # Cargo-only Renovate PRs don't refresh the crate facts in MODULE.bazel.lock:
       # https://github.com/renovatebot/renovate/discussions/47308#discussioncomment-19148695
       - name: Update the Bazel lockfile
-        run: bazel mod deps --config=ci --lockfile_mode=update
+        run: >-
+          bazel mod deps --config=ci
+          --build_metadata=COMMIT_STATUS_LABEL="Update Bazel lockfile"
+          --lockfile_mode=update
 
       - uses: $/.github/actions/codegen
         with:

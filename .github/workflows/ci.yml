@@ -52,13 +52,16 @@ jobs:
 
       - name: Check production targets without dev dependencies
         # Downstream modules omit dev dependencies and resolve their own lockfile.
-        run: bazel query --config=ci '//aya + //ebpf/aya-ebpf' --ignore_dev_dependency --lockfile_mode=off
+        run: >-
+          bazel query --config=ci
+          --build_metadata=COMMIT_STATUS_LABEL="Check production targets (${{ matrix.os }})"
+          --ignore_dev_dependency --lockfile_mode=off '//aya + //ebpf/aya-ebpf'
 
       - name: Test
-        run: |
-          set -euo pipefail
-          # The default JVM heap is under 2 GB on 7 GB macOS runners.
-          bazel --host_jvm_args=-Xmx4g test --config=ci //...
+        # The default JVM heap is under 2 GB on 7 GB macOS runners.
+        run: >-
+          bazel --host_jvm_args=-Xmx4g test --config=ci
+          --build_metadata=COMMIT_STATUS_LABEL="Test (${{ matrix.os }})" //...
 
   codegen:
     needs: prepare

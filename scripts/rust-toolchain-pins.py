@@ -26,12 +26,17 @@ def read_pins(text: str) -> dict[Channel, Toolchain]:
     return {channel: read_toolchain(value[channel], channel) for channel in TOOLCHAINS}
 
 
-def buildozer(*commands: str) -> str:
+def buildozer(status_label: str, *commands: str) -> str:
+    ci_flags = (
+        ["--config=ci", f"--build_metadata=COMMIT_STATUS_LABEL={status_label}"]
+        if os.environ.get("GITHUB_ACTIONS") == "true"
+        else []
+    )
     result = subprocess.run(
         [
             "bazel",
             "run",
-            *(["--config=ci"] if os.environ.get("GITHUB_ACTIONS") == "true" else []),
+            *ci_flags,
             "--lockfile_mode=error",
             "@buildifier_prebuilt//:buildozer",
             "--",
@@ -49,8 +54,9 @@ def buildozer(*commands: str) -> str:
     return result.stdout
 
 
-def current_toolchains() -> dict[Channel, str]:
+def current_toolchains(status_label: str) -> dict[Channel, str]:
     versions = buildozer(
+        status_label,
         *(f"print version|{MODULE}:{repository}" for repository in TOOLCHAINS.values())
     ).splitlines()
     current = {}
@@ -70,11 +76,11 @@ def main() -> None:
     arguments = parser.parse_args()
 
     if arguments.command == "current":
-        print(json.dumps(current_toolchains()))
+        print(json.dumps(current_toolchains("Read Rust toolchain pins")))
         return
 
     candidates: dict[Channel, Toolchain] = arguments.toolchains
-    current = current_toolchains()
+    current = current_toolchains("Read Rust toolchain pins for update")
     edits = []
     for channel, candidate in candidates.items():
         previous = current[channel]
@@ -90,7 +96,7 @@ def main() -> None:
 
     # Validate both channels before asking Buildozer to write the file once.
     if edits:
-        buildozer(*edits)
+        buildozer("Update Rust toolchain pins", *edits)
 
 
 if __name__ == "__main__":
