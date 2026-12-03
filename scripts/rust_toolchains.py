@@ -16,7 +16,6 @@ from typing import NamedTuple
 from urllib.error import HTTPError, URLError
 from urllib.request import urlopen
 
-
 DIST = "https://static.rust-lang.org/dist"
 RELEASE = r"(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)"
 SHA = r"[0-9a-f]{40}"
@@ -53,18 +52,14 @@ def selection_key(rust: str, channel: Channel) -> tuple[int, int, int]:
 
 
 def read_toolchain(value: object, channel: Channel) -> Toolchain:
-    if not isinstance(value, dict):
-        raise ValueError(f"invalid Rust {channel} toolchain")
-    rust = value.get("rust")
-    commit = value.get("rustc-commit")
-    if (
-        not isinstance(rust, str)
-        or not isinstance(commit, str)
-        or re.fullmatch(SHA, commit) is None
-    ):
-        raise ValueError(f"invalid Rust {channel} toolchain")
-    selection_key(rust, channel)
-    return Toolchain(rust, commit)
+    match value:
+        case {"rust": str() as rust, "rustc-commit": str() as commit} if re.fullmatch(
+            SHA, commit
+        ):
+            selection_key(rust, channel)
+            return Toolchain(rust, commit)
+        case _:
+            raise ValueError(f"invalid Rust {channel} toolchain")
 
 
 def read_manifest(url: str) -> dict[str, object]:
@@ -86,12 +81,13 @@ def read_manifest(url: str) -> dict[str, object]:
 
 
 def manifest_toolchain(manifest: dict[str, object], channel: Channel) -> Toolchain:
-    packages = manifest.get("pkg")
-    if not isinstance(packages, dict):
-        raise ValueError(f"{channel} manifest contains no package metadata")
-    rustc = packages.get("rustc")
-    if not isinstance(rustc, dict):
-        raise ValueError(f"{channel} manifest contains no rustc metadata")
+    match manifest:
+        case {"pkg": {"rustc": dict() as rustc}}:
+            pass
+        case {"pkg": dict()}:
+            raise ValueError(f"{channel} manifest contains no rustc metadata")
+        case _:
+            raise ValueError(f"{channel} manifest contains no package metadata")
     if channel == Channel.STABLE:
         version = rustc.get("version")
         if not isinstance(version, str):

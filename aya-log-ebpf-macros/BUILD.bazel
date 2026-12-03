@@ -1,6 +1,9 @@
 load("//bazel:rust.bzl", "aya_rust_crate")
+load("//bazel:starlark_sources.bzl", "starlark_sources")
 
 aya_rust_crate(
     name = "aya-log-ebpf-macros",
     proc_macro = True,
 )
+
+starlark_sources()

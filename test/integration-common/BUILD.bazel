@@ -1,4 +1,5 @@
 load("//bazel:rust.bzl", "aya_rust_crate")
+load("//bazel:starlark_sources.bzl", "starlark_sources")
 
 aya_rust_crate(
     name = "integration-common",
@@ -17,3 +18,5 @@ aya_rust_crate(
         "//conditions:default": ["//aya"],
     }),
 )
+
+starlark_sources()

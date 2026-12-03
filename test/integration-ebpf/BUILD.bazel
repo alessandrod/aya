@@ -1,5 +1,6 @@
 load("//bazel:bpf.bzl", "bpfeb_filegroup", "bpfel_filegroup")
 load("//bazel:rust.bzl", "aya_crate_binary_names", "aya_rust_crate")
+load("//bazel:starlark_sources.bzl", "starlark_sources")
 
 INTEGRATION_EBPF_BINS = aya_crate_binary_names()
 
@@ -24,3 +25,5 @@ bpfel_filegroup(
     srcs = INTEGRATION_EBPF_BINS,
     visibility = ["//visibility:public"],
 )
+
+starlark_sources()

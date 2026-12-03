@@ -1,15 +1,9 @@
-# Keep dev-only tooling out of packages used by downstream modules.
-load("@aspect_rules_lint//format:defs.bzl", "format_multirun")
+load("//bazel:starlark_sources.bzl", "starlark_sources")
+load("//scripts:lint.bzl", "buildifier_test")
 
-format_multirun(
-    name = "format",
-    starlark = "@buildifier_prebuilt//:buildifier",
-    starlark_check_args = [
-        "-mode=check",
-        "-lint=warn",
-    ],
-    starlark_fix_args = [
-        "-mode=fix",
-        "-lint=fix",
-    ],
+buildifier_test(
+    name = "format_test",
+    srcs = ["//:starlark_sources"],
 )
+
+starlark_sources()

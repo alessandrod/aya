@@ -1,0 +1,13 @@
+Remote lint actions can invoke the launcher without RUNFILES_DIR or a
+manifest. Look for the tool in the runfiles tree next to the launcher.
+
+--- a/binary_runner.bash.template
++++ b/binary_runner.bash.template
+@@ -28,1 +28,7 @@
++  candidate="$0.runfiles/${runfiles_path}"
++  if [[ -e "$candidate" ]]; then
++    realpath "$candidate"
++    return 0
++  fi
++
+   for manifest in \

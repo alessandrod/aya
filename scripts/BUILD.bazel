@@ -1,4 +1,5 @@
-load("//bazel:python_lint.bzl", "ruff_test", "ty_test")
+load("//bazel:starlark_sources.bzl", "starlark_sources")
+load(":lint.bzl", "ruff_test", "ty_test")
 
 filegroup(
     name = "python",
@@ -25,3 +26,5 @@ test_suite(
         ":ty",
     ],
 )
+
+starlark_sources()

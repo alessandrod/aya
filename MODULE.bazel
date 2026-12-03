@@ -3,7 +3,7 @@ module(
     version = "0.0.0",
 )
 
-bazel_dep(name = "aspect_rules_lint", version = "2.7.2", dev_dependency = True)
+bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
 
 bazel_dep(name = "bazel_lib", version = "3.2.2")
 bazel_dep(name = "bazel_skylib", version = "1.9.0")
@@ -37,6 +37,13 @@ bazel_dep(name = "zstd", version = "1.5.7.bcr.1")
 bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
 bazel_lib_toolchains.copy_to_directory()
 use_repo(bazel_lib_toolchains, "copy_to_directory_toolchains")
+
+# Buildifier must find its sibling runfiles tree when invoked by a lint action.
+single_version_override(
+    module_name = "buildifier_prebuilt",
+    patch_strip = 1,
+    patches = ["//bazel:buildifier_prebuilt_runfiles.patch"],
+)
 
 # Pin the linux.bzl revision that provides the deterministic C initramfs rule.
 archive_override(

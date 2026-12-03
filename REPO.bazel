@@ -1,0 +1,9 @@
+"""Keep generated files out of recursive package and formatter input discovery."""
+
+ignore_directories([
+    ".git",
+    "**/site",
+    "**/target",
+    "bazel-*",
+    "xtask/libbpf",
+])

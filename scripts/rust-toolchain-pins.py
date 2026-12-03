@@ -11,7 +11,6 @@ from pathlib import Path
 
 from rust_toolchains import Channel, Toolchain, read_toolchain, selection_key
 
-
 TOOLCHAINS = {
     Channel.STABLE: "stable_rust_toolchains",
     Channel.NIGHTLY: "default_rust_toolchains",
@@ -38,6 +37,7 @@ def buildozer(*commands: str) -> str:
             "-",
         ],
         input="\n".join(commands) + "\n",
+        check=False,
         stdout=subprocess.PIPE,
         text=True,
     )

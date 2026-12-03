@@ -1,3 +1,5 @@
+load("//bazel:starlark_sources.bzl", "starlark_sources")
+
 platform(
     name = "rbe_x86_64_linux",
     constraint_values = [
@@ -16,3 +18,5 @@ platform(
     },
     visibility = ["//visibility:public"],
 )
+
+starlark_sources()
