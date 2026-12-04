@@ -1,0 +1,31 @@
+actions:
+  - name: Check production targets (Linux)
+    triggers: &triggers
+      pull_request:
+        branches:
+          - "*"
+      push:
+        branches:
+          - "*"
+        tags:
+          - "*"
+    steps:
+      - run: bash .github/scripts/ci-bazel.sh query --config=remote
+  - name: Bazel (Linux)
+    triggers: *triggers
+    # The test graph extracts the Rust compiler sources for BPF targets.
+    resource_requests:
+      disk: 24GB
+    steps:
+      - run: bash .github/scripts/ci-bazel.sh test --config=remote
+  - name: Nondeterminism check
+    triggers:
+      schedule:
+        crons:
+          - "00 4 * * *"
+    platform_properties:
+      recycle-runner: false
+    resource_requests:
+      disk: 48GB
+    steps:
+      - run: bb detect nondeterminism --bazel_command='build --config=remote //...'
