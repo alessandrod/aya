@@ -1,7 +1,7 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["schedule:weekly"],
-  "enabledManagers": ["bazel-module", "cargo", "github-actions"],
+  "enabledManagers": ["bazel-module", "bazelisk", "cargo", "github-actions"],
   "separateMajorMinor": false,
   "packageRules": [
     {
