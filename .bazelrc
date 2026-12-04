@@ -29,7 +29,15 @@ common:remote --remote_executor=grpcs://remote.buildbuddy.io
 
 # Minimize network traffic.
 common:remote --remote_cache_compression
+common:remote --experimental_remote_cache_chunking
 common:remote --remote_download_minimal
+
+# Record remote builds for cache and execution diagnostics.
+common:remote --remote_grpc_log=bazel-remote-grpc.log
+common:remote --execution_log_compact_file=execution_log.binpb.zst
+common:remote --noslim_profile
+common:remote --experimental_profile_include_target_label
+common:remote --experimental_profile_include_primary_output
 
 # Keep remote backends fed; throttling also waits for remote uploads.
 # https://github.com/bazelbuild/bazel/issues/28734
