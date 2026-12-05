@@ -5,7 +5,9 @@ use std::{
     io::{BufRead as _, BufReader},
 };
 
-use aya::{Btf, Ebpf, EbpfError, maps::Array, programs::BtfTracePoint, util::KernelVersion};
+use aya::{
+    Btf, Ebpf, EbpfError, EbpfLoader, maps::Array, programs::BtfTracePoint, util::KernelVersion,
+};
 use aya_obj::KsymsError;
 use test_log::test;
 
@@ -32,17 +34,22 @@ fn kallsyms_available() -> bool {
 fn kallsyms_find(symbol_name: &str) -> Option<u64> {
     let file = File::open(PROC_KALLSYMS)
         .unwrap_or_else(|e| panic!("failed to open {PROC_KALLSYMS}: {e:?}"));
-    for line in BufReader::new(file).lines() {
-        let line =
-            line.unwrap_or_else(|e| panic!("failed to read the line from {PROC_KALLSYMS}: {e:?}"));
-        let parts: Vec<&str> = line.split_whitespace().collect();
-        if let [addr, _type, name, ..] = parts.as_slice()
-            && *name == symbol_name
-        {
+    let mut reader = BufReader::new(file);
+    let mut line = String::new();
+    while reader
+        .read_line(&mut line)
+        .unwrap_or_else(|e| panic!("failed to read the line from {PROC_KALLSYMS}: {e:?}"))
+        != 0
+    {
+        let mut parts = line.split_whitespace();
+        let addr = parts.next();
+        if parts.nth(1) == Some(symbol_name) {
+            let addr = addr.expect("kallsyms entry with a name must have an address");
             let addr = u64::from_str_radix(addr, 16)
                 .unwrap_or_else(|e| panic!("failed to parse the address: {addr}: {e:?}"));
             return Some(addr);
         }
+        line.clear();
     }
     None
 }
@@ -109,7 +116,10 @@ fn ksyms_typed_strong() {
         return;
     }
 
-    let mut bpf = Ebpf::load(crate::KSYMS_STRONG).unwrap();
+    let mut bpf = EbpfLoader::new()
+        .btf(&btf)
+        .load(crate::KSYMS_STRONG)
+        .unwrap();
 
     let prog: &mut BtfTracePoint = bpf
         .program_mut("ksyms_typed_strong")
@@ -173,14 +183,14 @@ fn ksyms_typed_weak() {
         return;
     }
 
-    let mut bpf = Ebpf::load(crate::KSYMS).unwrap();
+    let btf = Btf::from_sys_fs().unwrap();
+    let mut bpf = EbpfLoader::new().btf(&btf).load(crate::KSYMS).unwrap();
     let prog: &mut BtfTracePoint = bpf
         .program_mut("ksyms_typed_weak")
         .unwrap()
         .try_into()
         .unwrap();
 
-    let btf = Btf::from_sys_fs().unwrap();
     if let Err(e) = prog.load(SYS_ENTER, &btf) {
         panic!("failed to load program {SYS_ENTER}: {e:?}");
     }
@@ -236,14 +246,14 @@ fn ksyms_typeless() {
         None
     };
 
-    let mut bpf = Ebpf::load(crate::KSYMS).unwrap();
+    let btf = Btf::from_sys_fs().unwrap();
+    let mut bpf = EbpfLoader::new().btf(&btf).load(crate::KSYMS).unwrap();
     let prog: &mut BtfTracePoint = bpf
         .program_mut("ksyms_typeless")
         .unwrap()
         .try_into()
         .unwrap();
 
-    let btf = Btf::from_sys_fs().unwrap();
     if let Err(e) = prog.load(SYS_ENTER, &btf) {
         panic!("failed to load program {SYS_ENTER}: {e:?}");
     }

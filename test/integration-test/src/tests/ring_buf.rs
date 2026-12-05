@@ -405,60 +405,56 @@ async fn ring_buf_async_no_drop() {
             data,
         ) = WithData::new(RING_BUF_MAX_ENTRIES * 3, variant);
 
-        let writer = {
-            let mut rng = rand::rng();
-            let data: Vec<_> = data
-                .iter()
-                .copied()
-                .map(|value| (value, Duration::from_nanos(rng.random_range(0..10))))
-                .collect();
-            tokio::spawn(async move {
-                for (value, duration) in data {
-                    // Sleep a tad so we feel confident that the consumer will keep up
-                    // and no messages will be dropped.
-                    tokio::time::sleep(duration).await;
-                    ring_buf_trigger_ebpf_program(value);
-                }
-            })
-        };
-
-        // Construct an AsyncFd from the RingBuf in order to receive readiness notifications.
+        // Register for kernel readiness notifications while the writer and reader run concurrently.
         // SAFETY: The RingBuf owns its map FD, and consuming records does not close or replace it.
         let mut async_fd =
             unsafe { AsyncFd::register_with_interest(ring_buf, Interest::READABLE) }.unwrap();
-        // Note that unlike in the synchronous case where all of the entries are written before any of
-        // them are read, in this case we expect all of the entries to make their way to userspace
-        // because entries are being consumed as they are produced.
-        let expected: Vec<u64> = data.iter().copied().filter(|v| *v % 2 == 0).collect();
-        let expected_len = expected.len();
-        let reader = async move {
-            let mut seen = Vec::with_capacity(expected_len);
-            while seen.len() < expected_len {
-                let mut guard = async_fd.readable_mut().await.unwrap();
-                let ring_buf = guard.get_inner_mut();
-                while let Some(read) = ring_buf.next() {
-                    let read: [u8; 8] = (*read)
-                        .try_into()
-                        .with_context(|| format!("data: {:?}", read.len()))
-                        .unwrap();
-                    let arg = u64::from_ne_bytes(read);
-                    seen.push(arg);
+        // Send more records than the ring can hold at once, as in the synchronous overflow test.
+        // Limit each batch so the writer cannot fill the ring before the reader drains it, even
+        // when discarded records occupy space. Every submitted record should arrive in order.
+        for batch in data.chunks(RING_BUF_MAX_ENTRIES / 2) {
+            let expected: Vec<_> = batch
+                .iter()
+                .copied()
+                .filter(|v| v.is_multiple_of(2))
+                .collect();
+            let batch = batch.to_vec();
+            let writer = tokio::spawn(async move {
+                for value in batch {
+                    ring_buf_trigger_ebpf_program(value);
                 }
-                guard.clear_ready();
-            }
-            (seen, async_fd.into_inner())
-        };
-        let (writer, (seen, mut ring_buf)) = futures::future::join(writer, reader).await;
-        writer.unwrap();
+            });
+            let reader = async {
+                let mut seen = Vec::with_capacity(expected.len());
+                while seen.len() < expected.len() {
+                    let mut guard = async_fd.readable_mut().await.unwrap();
+                    let ring_buf = guard.get_inner_mut();
+                    while let Some(read) = ring_buf.next() {
+                        let read: [u8; 8] = (*read)
+                            .try_into()
+                            .with_context(|| format!("data: {:?}", read.len()))
+                            .unwrap();
+                        seen.push(u64::from_ne_bytes(read));
+                    }
+                    guard.clear_ready();
+                }
+                seen
+            };
+            let (writer, seen) = futures::future::join(writer, reader).await;
+            writer.unwrap();
 
-        // Make sure that there is nothing else in the ring_buf.
-        assert_matches!(ring_buf.next(), None);
+            assert_eq!(seen, expected);
+            // Drain any discarded records after the last submission and check that the producer
+            // did not leave unexpected records in the ring.
+            assert_matches!(async_fd.get_mut().next(), None);
+        }
 
-        // Ensure that the data that was read matches what was passed.
-        assert_eq!(&seen, &expected);
         let Registers { dropped, rejected } = regs.get(&0, 0).unwrap();
         assert_eq!(dropped, 0);
-        assert_eq!(rejected, (data.len() - expected.len()).try_into().unwrap());
+        assert_eq!(
+            rejected,
+            data.iter().filter(|v| !v.is_multiple_of(2)).count() as u64
+        );
     }
 }
 
