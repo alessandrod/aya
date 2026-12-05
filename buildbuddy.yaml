@@ -14,12 +14,13 @@ actions:
   - name: Bazel (Linux)
     triggers: *triggers
     # The test graph extracts the Rust compiler sources for BPF targets.
-    resource_requests:
+    resource_requests: &bazel_test_resources
       disk: 24GB
+      memory: 12GB
     steps:
       - run: bash .github/scripts/ci-bazel.sh test --config=remote
   - name: Nondeterminism check
-    triggers:
+    triggers: &nightly_triggers
       schedule:
         crons:
           - "00 4 * * *"
@@ -29,3 +30,12 @@ actions:
       disk: 48GB
     steps:
       - run: bb detect nondeterminism --bazel_command='build --config=remote //...'
+  - name: Shuffled integration tests (Linux)
+    triggers: *nightly_triggers
+    resource_requests: *bazel_test_resources
+    steps:
+      # Sample shuffled orders nightly to catch intermittent interference.
+      - run: >-
+          bazel test --config=remote --build_tests_only --nocache_test_results
+          --runs_per_test=1000 --test_arg=-Zunstable-options --test_arg=--shuffle
+          //test/integration-test:all
