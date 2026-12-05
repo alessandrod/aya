@@ -4,7 +4,7 @@ module(
 )
 
 bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
-bazel_dep(name = "bazel_lib", version = "3.9.0")
+bazel_dep(name = "bazel_lib", version = "3.9.0", dev_dependency = True)
 
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 
@@ -29,7 +29,7 @@ bazel_dep(name = "rules_cc", version = "0.2.29")
 
 # Linux kernel assembly generators use the static Perl interpreter.
 bazel_dep(name = "rules_perl", version = "2.1.0", dev_dependency = True)
-bazel_dep(name = "rules_qemu", version = "0.3.0")
+bazel_dep(name = "rules_qemu", version = "0.4.0", dev_dependency = True)
 
 bazel_dep(name = "rules_rs", version = "0.2.6")
 
@@ -41,7 +41,7 @@ bazel_dep(name = "xz", version = "5.4.5.bcr.9")
 bazel_dep(name = "zstd", version = "1.6.0")
 
 # //test/integration-test:bpf_out_dir uses copy_to_directory.
-bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains")
+bazel_lib_toolchains = use_extension("@bazel_lib//lib:extensions.bzl", "toolchains", dev_dependency = True)
 bazel_lib_toolchains.copy_to_directory()
 use_repo(bazel_lib_toolchains, "copy_to_directory_toolchains")
 
@@ -93,7 +93,7 @@ use_repo(toolchains, "default_rust_toolchains", "stable_rust_toolchains")
 # Each qemu-system toolchain is compatible with the corresponding
 # //bazel:bpf_target_arch value. bazel/vm.bzl transitions that value for each
 # integration VM test.
-qemu = use_extension("@rules_qemu//qemu/extension:qemu.bzl", "qemu")
+qemu = use_extension("@rules_qemu//qemu/extension:qemu.bzl", "qemu", dev_dependency = True)
 qemu.system_toolchain(
     system_target = "aarch64-softmmu",
     target_settings = ["//bazel:bpf_target_arch_aarch64"],
@@ -103,9 +103,9 @@ qemu.system_toolchain(
     target_settings = ["//bazel:bpf_target_arch_x86_64"],
 )
 
-# rules_qemu declares both repositories as root-module direct dependencies;
+# rules_qemu declares these repositories as root-module direct dependencies;
 # Aya registers only qemu_system_toolchains below.
-use_repo(qemu, "qemu_system_toolchains", "qemu_user_toolchains")
+use_repo(qemu, "qemu_prebuilts", "qemu_system_toolchains", "qemu_user_toolchains")
 
 register_toolchains(
     "@default_rust_toolchains//...",
@@ -115,6 +115,7 @@ register_toolchains(
 register_toolchains(
     "@copy_to_directory_toolchains//:all",
     "@qemu_system_toolchains//:all",
+    dev_dependency = True,
 )
 
 # Generate Cargo dependencies for every Rust execution and target platform used
