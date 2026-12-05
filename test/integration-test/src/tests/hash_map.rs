@@ -97,7 +97,7 @@ fn hash_basic(
     prog.attach(
         ["trigger_hash_lookup"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 

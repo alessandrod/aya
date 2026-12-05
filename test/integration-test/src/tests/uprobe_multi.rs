@@ -286,7 +286,7 @@ fn test_uprobe_single_program_composite_link_drop_detaches_all_points() {
         .attach(
             points,
             Path::new("/proc/self/exe"),
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .expect("legacy single-mode multi-point attach should succeed");
 
@@ -337,7 +337,7 @@ fn test_uprobe_attach_multi_invalid_symbol() {
     let attach_res = prog.attach(
         points,
         Path::new("/proc/self/exe"),
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     );
     match attach_res {
         Err(ProgramError::UProbeError(UProbeError::SymbolError { symbol, .. })) => {

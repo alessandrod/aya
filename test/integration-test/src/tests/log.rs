@@ -76,7 +76,7 @@ fn log() {
     prog.attach(
         ["trigger_ebpf_program"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 
@@ -268,7 +268,7 @@ fn log_level_only_error_warn() {
     prog.attach(
         ["trigger_ebpf_program"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 
@@ -327,7 +327,7 @@ fn log_level_prevents_verif_fail() {
     prog.attach(
         ["trigger_ebpf_program"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 

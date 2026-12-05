@@ -13,12 +13,13 @@ use aya::{
         flow_dissector::{FlowDissectorLink, FlowDissectorLinkId},
         kprobe::{KProbeLink, KProbeLinkId},
         links::{FdLink, LinkError, PinnedLink},
-        loaded_links, loaded_programs,
+        loaded_programs,
         trace_point::{TracePointLink, TracePointLinkId},
         uprobe::{UProbeLink, UProbeLinkId, UProbeScope},
         xdp::{XdpLink, XdpLinkId},
     },
     sys::is_perf_link_supported,
+    test_helpers::NetNsGuard,
     util::KernelVersion,
 };
 use aya_obj::programs::XdpAttachType;
@@ -29,6 +30,7 @@ pub(crate) const RETRY_DURATION: Duration = Duration::from_millis(10);
 
 #[test_log::test]
 fn long_name() {
+    let _netns = NetNsGuard::new().unwrap();
     let mut bpf = Ebpf::load(crate::NAME_TEST).unwrap();
     let name_prog: &mut Xdp = bpf
         .program_mut("ihaveaverylongname")
@@ -61,7 +63,7 @@ fn ringbuffer_btf_map() {
     prog.attach(
         ["trigger_bpf_program"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 
@@ -114,7 +116,7 @@ fn pin_lifecycle_multiple_maps(#[case] map_names: [&str; 3]) {
     prog.attach(
         ["trigger_bpf_program"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 
@@ -136,67 +138,36 @@ extern "C" fn trigger_bpf_program() {
     core::hint::black_box(trigger_bpf_program);
 }
 
-fn poll_loaded_program_id(name: &str) -> impl Iterator<Item = Option<u32>> + '_ {
-    std::iter::once(true)
-        .chain(std::iter::repeat(false))
-        .map(|first| {
-            if !first {
-                thread::sleep(RETRY_DURATION);
-            }
-            // Ignore race failures which can happen when the tests delete a
-            // program in the middle of a `loaded_programs()` call.
-            loaded_programs()
-                .filter_map(Result::ok)
-                .find_map(|prog| (prog.name() == name.as_bytes()).then(|| prog.id()))
-        })
+fn poll(mut predicate: impl FnMut() -> bool) -> bool {
+    (0..MAX_RETRIES).any(|attempt| {
+        if attempt != 0 {
+            thread::sleep(RETRY_DURATION);
+        }
+        predicate()
+    })
+}
+
+fn is_loaded(id: u32) -> bool {
+    // Objects can disappear while the kernel's ID iterator is open.
+    loaded_programs()
+        .filter_map(Result::ok)
+        .any(|prog| prog.id() == id)
 }
 
 #[track_caller]
-fn assert_loaded_and_linked(name: &str) {
-    let (attempts_used, prog_id) = poll_loaded_program_id(name)
-        .take(MAX_RETRIES)
-        .enumerate()
-        .find_map(|(i, id)| id.map(|id| (i, id)))
-        .unwrap_or_else(|| panic!("{name} not loaded after {MAX_RETRIES}"));
-    let poll_loaded_link_id = std::iter::once(true)
-        .chain(std::iter::repeat(false))
-        .map(|first| {
-            if !first {
-                thread::sleep(RETRY_DURATION);
-            }
-            // Ignore race failures which can happen when the tests delete a
-            // program in the middle of a `loaded_programs()` call.
-            loaded_links()
-                .filter_map(Result::ok)
-                .find_map(|link| (link.program_id() == prog_id).then_some(link.id()))
-        });
+fn assert_loaded(id: u32) {
     assert!(
-        poll_loaded_link_id
-            .take(MAX_RETRIES)
-            .skip(attempts_used)
-            .any(|id| id.is_some()),
-        "{name} not linked after {MAX_RETRIES}"
+        poll(|| is_loaded(id)),
+        "program {id} not loaded after {MAX_RETRIES} attempts"
     );
 }
 
 #[track_caller]
-fn assert_loaded(name: &str) {
+fn assert_unloaded(id: u32) {
     assert!(
-        poll_loaded_program_id(name)
-            .take(MAX_RETRIES)
-            .any(|id| id.is_some()),
-        "{name} not loaded after {MAX_RETRIES}"
-    )
-}
-
-#[track_caller]
-fn assert_unloaded(name: &str) {
-    assert!(
-        poll_loaded_program_id(name)
-            .take(MAX_RETRIES)
-            .any(|id| id.is_none()),
-        "{name} still loaded after {MAX_RETRIES}"
-    )
+        poll(|| !is_loaded(id)),
+        "program {id} still loaded after {MAX_RETRIES} attempts"
+    );
 }
 
 trait UnloadProgramOps {
@@ -205,6 +176,7 @@ trait UnloadProgramOps {
 
     fn load(&mut self) -> Result<(), ProgramError>;
     fn unload(&mut self) -> Result<(), ProgramError>;
+    fn id(&self) -> u32;
     fn take_link(&mut self, id: Self::LinkId) -> Result<Self::OwnedLink, ProgramError>;
 }
 
@@ -222,6 +194,10 @@ macro_rules! impl_unload_program_ops {
                 <$program>::unload(self)
             }
 
+            fn id(&self) -> u32 {
+                self.info().unwrap().id()
+            }
+
             fn take_link(&mut self, id: Self::LinkId) -> Result<Self::OwnedLink, ProgramError> {
                 <$program>::take_link(self, id)
             }
@@ -237,6 +213,7 @@ impl_unload_program_ops!(FlowDissector, FlowDissectorLinkId, FlowDissectorLink);
 
 #[test_log::test]
 fn unload_xdp() {
+    let _netns = NetNsGuard::new().unwrap();
     type P = Xdp;
 
     let program_name = "pass";
@@ -264,17 +241,18 @@ fn run_unload_program_test<P, F>(
     let mut bpf = Ebpf::load(bpf_image).unwrap();
     let prog: &mut P = bpf.program_mut(program_name).unwrap().try_into().unwrap();
     prog.load().unwrap();
-    assert_loaded(program_name);
+    let id = prog.id();
+    assert_loaded(id);
     let link = attach(prog);
     let owned_link: P::OwnedLink = prog.take_link(link).unwrap();
     match owned_link.try_into() {
-        Ok(_fd_link) => {
+        Ok(fd_link) => {
             assert!(
                 expect_fd_link,
                 "{program_name}: unexpectedly obtained an fd-backed link",
             );
             prog.unload().unwrap();
-            assert_loaded_and_linked(program_name);
+            assert_eq!(fd_link.info().unwrap().program_id(), id);
         }
         Err(err) => {
             assert_matches!(err, LinkError::InvalidLink);
@@ -286,16 +264,17 @@ fn run_unload_program_test<P, F>(
         }
     }
 
-    assert_unloaded(program_name);
+    assert_unloaded(id);
     prog.load().unwrap();
+    let id = prog.id();
 
-    assert_loaded(program_name);
+    assert_loaded(id);
     attach(prog);
 
-    assert_loaded(program_name);
+    assert_loaded(id);
     prog.unload().unwrap();
 
-    assert_unloaded(program_name);
+    assert_unloaded(id);
 }
 
 #[test_log::test]
@@ -351,6 +330,7 @@ fn basic_uprobe_scopes(#[case] scope: UProbeScope) {
 
 #[test_log::test]
 fn basic_flow_dissector() {
+    let _netns = NetNsGuard::new().unwrap();
     type P = FlowDissector;
 
     let program_name = "test_flow";
@@ -368,6 +348,7 @@ fn basic_flow_dissector() {
 
 #[test_log::test]
 fn pin_link() {
+    let _netns = NetNsGuard::new().unwrap();
     type P = Xdp;
 
     let program_name = "pass";
@@ -376,24 +357,25 @@ fn pin_link() {
     let mut bpf = Ebpf::load(crate::TEST).unwrap();
     let prog: &mut P = bpf.program_mut(program_name).unwrap().try_into().unwrap();
     prog.load().unwrap();
+    let id = prog.info().unwrap().id();
     let link_id = attach(prog);
     let link = prog.take_link(link_id).unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     let fd_link: FdLink = link.try_into().unwrap();
-    let pinned = fd_link.pin("/sys/fs/bpf/aya-xdp-test-lo").unwrap();
+    let pinned = fd_link.pin("/sys/fs/bpf/aya-xdp-pinned-link").unwrap();
 
     // because of the pin, the program is still attached
     prog.unload().unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     // delete the pin, but the program is still attached
     let new_link = pinned.unpin().unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     // finally when new_link is dropped we're detached
     drop(new_link);
-    assert_unloaded(program_name);
+    assert_unloaded(id);
 }
 
 #[test_log::test]
@@ -405,7 +387,6 @@ fn pin_tcx_link() {
         return;
     }
 
-    use aya::test_helpers::NetNsGuard;
     let _netns = NetNsGuard::new().unwrap();
 
     let program_name = "tcx_next";
@@ -413,6 +394,7 @@ fn pin_tcx_link() {
     let mut bpf = Ebpf::load(crate::TCX).unwrap();
     let prog: &mut SchedClassifier = bpf.program_mut(program_name).unwrap().try_into().unwrap();
     prog.load().unwrap();
+    let id = prog.info().unwrap().id();
 
     let link_id = prog
         .attach(
@@ -424,30 +406,32 @@ fn pin_tcx_link() {
         )
         .unwrap();
     let link = prog.take_link(link_id).unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     let fd_link: FdLink = link.try_into().unwrap();
     fd_link.pin(pin_path).unwrap();
 
     // Because of the pin, the program is still attached
     prog.unload().unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     // Load a new program and atomically replace the old one using attach_to_link
     let mut bpf = Ebpf::load(crate::TCX).unwrap();
     let prog: &mut SchedClassifier = bpf.program_mut(program_name).unwrap().try_into().unwrap();
     prog.load().unwrap();
+    let replacement_id = prog.info().unwrap().id();
 
     let old_link = PinnedLink::from_pin(pin_path).unwrap();
     let link = FdLink::from(old_link).try_into().unwrap();
     let _link_id = prog.attach_to_link(link).unwrap();
 
-    assert_loaded(program_name);
+    assert_unloaded(id);
+    assert_loaded(replacement_id);
 
     // Clean up: remove the stale pin file and drop the bpf instance (which drops the program and link)
     remove_file(pin_path).unwrap();
     drop(bpf);
-    assert_unloaded(program_name);
+    assert_unloaded(replacement_id);
 }
 
 #[test_log::test]
@@ -460,7 +444,7 @@ fn pin_cgroup_link() {
         return;
     }
 
-    use aya::test_helpers::{Cgroup, NetNsGuard};
+    use aya::test_helpers::Cgroup;
     let _netns = NetNsGuard::new().unwrap();
     let root_cgroup = Cgroup::root().unwrap();
     let cgroup = root_cgroup
@@ -473,33 +457,36 @@ fn pin_cgroup_link() {
     let mut bpf = Ebpf::load(crate::CGROUP_CONNECT).unwrap();
     let prog: &mut CgroupSockAddr = bpf.program_mut(program_name).unwrap().try_into().unwrap();
     prog.load().unwrap();
+    let id = prog.info().unwrap().id();
 
     let link_id = prog.attach(&cgroup_fd, CgroupAttachMode::Single).unwrap();
     let link = prog.take_link(link_id).unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     let fd_link: FdLink = link.try_into().unwrap();
     fd_link.pin(pin_path).unwrap();
 
     // Because of the pin, the program is still attached
     prog.unload().unwrap();
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     // Load a new program and atomically replace the old one using attach_to_link
     let mut bpf = Ebpf::load(crate::CGROUP_CONNECT).unwrap();
     let prog: &mut CgroupSockAddr = bpf.program_mut(program_name).unwrap().try_into().unwrap();
     prog.load().unwrap();
+    let replacement_id = prog.info().unwrap().id();
 
     let old_link = PinnedLink::from_pin(pin_path).unwrap();
     let link = FdLink::from(old_link).try_into().unwrap();
     let _link_id = prog.attach_to_link(link).unwrap();
 
-    assert_loaded(program_name);
+    assert_unloaded(id);
+    assert_loaded(replacement_id);
 
     // Clean up: remove the stale pin file and drop the bpf instance (which drops the program and link)
     remove_file(pin_path).unwrap();
     drop(bpf);
-    assert_unloaded(program_name);
+    assert_unloaded(replacement_id);
 }
 
 trait PinProgramOps {
@@ -528,6 +515,7 @@ impl_pin_program_ops!(UProbe);
 
 #[test_log::test]
 fn pin_lifecycle() {
+    let _netns = NetNsGuard::new().unwrap();
     type P = Xdp;
 
     let program_name = "pass";
@@ -585,8 +573,10 @@ fn run_pin_program_lifecycle_test<P>(
         scopeguard::guard(prog, |mut prog| prog.unpin().unwrap())
     };
 
+    let id = prog.id();
+
     // should still be loaded since prog was pinned
-    assert_loaded(program_name);
+    assert_loaded(id);
 
     // 3. Load program from bpffs and attach
     {
@@ -603,12 +593,11 @@ fn run_pin_program_lifecycle_test<P>(
                 // Unpin the program. It will stay attached since its links were pinned.
                 drop(prog);
 
-                // should still be loaded since link was pinned
-                assert_loaded_and_linked(program_name);
-
                 // 4. Load a new version of the program, unpin link, and atomically replace old program
                 {
                     let link = PinnedLink::from_pin(link_pin).unwrap().unpin().unwrap();
+                    // The pin kept the link and its program alive after drop(prog).
+                    assert_eq!(link.info().unwrap().program_id(), id);
                     let link: P::OwnedLink = link
                         .try_into()
                         .expect("pinned link should round-trip through FdLink");
@@ -619,7 +608,10 @@ fn run_pin_program_lifecycle_test<P>(
                             bpf.program_mut(program_name).unwrap().try_into().unwrap();
                         prog.load().unwrap();
                         attach_to_link(prog, link);
-                        assert_loaded(program_name);
+                        let replacement_id = prog.id();
+                        assert_loaded(replacement_id);
+                        drop(bpf);
+                        assert_unloaded(replacement_id);
                     }
                 }
             }
@@ -637,7 +629,7 @@ fn run_pin_program_lifecycle_test<P>(
     }
 
     // program should be unloaded
-    assert_unloaded(program_name);
+    assert_unloaded(id);
 }
 
 #[test_log::test]
@@ -697,7 +689,7 @@ fn pin_lifecycle_uprobe() {
         prog.attach(
             ["uprobe_function"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap()
     };

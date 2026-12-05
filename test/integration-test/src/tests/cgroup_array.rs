@@ -63,7 +63,7 @@ fn current_task_under_cgroup(
             .attach(
                 ["trigger_current_task_under_cgroup"],
                 "/proc/self/exe",
-                UProbeScope::AllProcesses,
+                UProbeScope::CallingProcess,
             )
             .unwrap_or_else(|err| panic!("attach {prog}: {err}"));
     }

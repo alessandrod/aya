@@ -645,7 +645,8 @@ pub(crate) fn run(opts: Options, workspace_root: &Path) -> Result<()> {
                 if let Some(cpu) = cpu {
                     qemu.args(["-cpu", cpu]);
                 }
-                for accel in ["kvm", "hvf", "tcg"] {
+                // Match the Bazel VM runner's software-emulation fallback.
+                for accel in ["kvm", "hvf", "tcg,thread=single"] {
                     qemu.args(["-accel", accel]);
                 }
                 let console = OsStr::new(console);

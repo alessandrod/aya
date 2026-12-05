@@ -138,7 +138,7 @@ fn assert_relocation(mut bpf: Ebpf, expected: u64) {
         .attach(
             ["trigger_btf_relocations_program"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap();
 

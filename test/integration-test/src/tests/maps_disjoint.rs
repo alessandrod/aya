@@ -23,7 +23,7 @@ fn test_maps_disjoint() {
     prog.attach(
         ["trigger_ebpf_program_maps_disjoint"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 

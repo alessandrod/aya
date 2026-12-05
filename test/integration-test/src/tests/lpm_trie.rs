@@ -40,7 +40,7 @@ fn lpm_trie_basic(#[case] prog_name: &str, #[case] routes_map: &str, #[case] res
     prog.attach(
         ["trigger_lpm_trie"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap_or_else(|err| panic!("attach {prog_name}: {err}"));
 

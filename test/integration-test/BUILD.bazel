@@ -76,6 +76,11 @@ aya_rust_crate(
         "OUT_DIR": "$(execpath :bpf_out_dir)",
     },
     test_binary = True,
+    # Run each case in its own process so cgroup changes stay with that case.
+    test_binary_rustc_flags = [
+        "-Cpanic=abort",
+        "-Zpanic-abort-tests",
+    ],
 )
 
 initramfs(
@@ -98,7 +103,7 @@ initramfs(
     aya_qemu_vm_test(
         name = "vm_" + qemu_system_target,
         timeout = "long",
-        args = ["--test-threads=1"],
+        args = ["--test-threads=8"],
         initrd = ":vm_initramfs",
         kernel = "//test/kernel:aya_kernel",
         qemu_system_target = qemu_system_target,

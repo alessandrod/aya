@@ -89,7 +89,14 @@ where
 {
     let mut bpf = Ebpf::load(crate::PERF_EVENT_BP).unwrap();
 
-    let map: maps::HashMap<_, u32, u64> = bpf.take_map("READERS").unwrap().try_into().unwrap();
+    let tgid = std::process::id();
+    // perf_event_open targets a task. Libtest may run the trigger on a
+    // worker thread whose TID differs from its thread group's ID.
+    // SAFETY: SYS_gettid takes no arguments and has no safety requirements.
+    let tid = u32::try_from(unsafe { libc::syscall(libc::SYS_gettid) }).unwrap();
+    let mut target_tgid = maps::Array::try_from(bpf.map_mut("TARGET_TGID").unwrap()).unwrap();
+    target_tgid.set(0, &tgid, 0).unwrap();
+    let mut map: maps::HashMap<_, u32, u64> = bpf.take_map("READERS").unwrap().try_into().unwrap();
 
     let prog: &mut aya::programs::PerfEvent = bpf
         .program_mut("perf_event_bp")
@@ -114,11 +121,10 @@ where
     let mut one_process_scopes = Vec::new();
     let mut all_processes_one_cpu_scopes = Vec::new();
 
-    let pid = std::process::id();
     for cpu in online_cpus().unwrap() {
         calling_process_scopes.push(PerfEventScope::CallingProcess { cpu: Some(cpu) });
         one_process_scopes.push(PerfEventScope::OneProcess {
-            pid,
+            pid: tid,
             cpu: Some(cpu),
         });
         all_processes_one_cpu_scopes.push(PerfEventScope::AllProcessesOneCpu { cpu });
@@ -126,7 +132,10 @@ where
 
     let scope_groups = &[
         &[PerfEventScope::CallingProcess { cpu: None }][..],
-        &[PerfEventScope::OneProcess { pid, cpu: None }][..],
+        &[PerfEventScope::OneProcess {
+            pid: tid,
+            cpu: None,
+        }][..],
         calling_process_scopes.as_slice(),
         one_process_scopes.as_slice(),
         all_processes_one_cpu_scopes.as_slice(),
@@ -171,7 +180,7 @@ where
 
         trigger();
 
-        let lookup = map.get(&pid, 0);
+        let lookup = map.get(&tgid, 0);
         if attached {
             let recorded =
                 lookup.unwrap_or_else(|error| panic!("{config:?} map lookup failed: {error:?}"));
@@ -179,6 +188,8 @@ where
                 recorded, expected_addr,
                 "{config:?} recorded unexpected address"
             );
+            // Each scope must record its own hit.
+            map.remove(&tgid).unwrap();
         } else {
             assert_matches!(lookup.unwrap_err(), maps::MapError::KeyNotFound);
         }

@@ -26,7 +26,8 @@ def aya_rust_crate(
         binary_rustc_flags = [],
         compile_data = [],
         binary_unit_tests = None,
-        test_binary = False):
+        test_binary = False,
+        test_binary_rustc_flags = []):
     """Reads rules_rs metadata and declares one Cargo package's Rust targets.
 
     Args:
@@ -43,6 +44,7 @@ def aya_rust_crate(
       compile_data: Runtime files available during Rust compilation.
       binary_unit_tests: Binary names to test, or every binary when unset.
       test_binary: Whether to expose the library test harness as a binary.
+      test_binary_rustc_flags: Additional flags for that test binary.
     """
     build_script_env = BPF_BUILD_SCRIPT_ENV if ebpf else {}
     rustc_flags = BPF_RUSTC_FLAGS if ebpf else []
@@ -134,7 +136,7 @@ def aya_rust_crate(
                 deps = test_rule_deps,
                 edition = "2024",
                 rustc_env = rustc_env,
-                rustc_flags = rustc_flags + ["--test"],
+                rustc_flags = rustc_flags + ["--test"] + test_binary_rustc_flags,
                 srcs = lib_srcs,
             )
         else:

@@ -77,7 +77,7 @@ fn load_and_attach(ebpf: &mut Ebpf, name: &str) {
     prog.attach(
         [symbol.as_str()],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 }

@@ -100,7 +100,7 @@ impl RingBufTest {
         prog.attach(
             ["ring_buf_trigger_ebpf_program"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap();
 
@@ -214,7 +214,7 @@ fn ring_buf_mismatch_size<T>(
     prog.attach(
         [trigger_symbol],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap();
 

@@ -32,7 +32,7 @@ fn bpf_strncmp() {
         prog.attach(
             ["trigger_bpf_strncmp"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap();
     }

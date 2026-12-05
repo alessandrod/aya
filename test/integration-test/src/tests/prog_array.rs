@@ -45,7 +45,7 @@ fn tail_call_empty(#[case] result_map: &str, #[case] entry_prog: &str) {
     prog.attach(
         ["trigger_tail_call_empty"],
         "/proc/self/exe",
-        UProbeScope::AllProcesses,
+        UProbeScope::CallingProcess,
     )
     .unwrap_or_else(|err| panic!("attach {entry_prog}: {err}"));
 
@@ -108,7 +108,7 @@ fn tail_call_success(
             .attach(
                 ["trigger_tail_call_success"],
                 "/proc/self/exe",
-                UProbeScope::AllProcesses,
+                UProbeScope::CallingProcess,
             )
             .unwrap_or_else(|err| panic!("attach {entry_prog}: {err}"));
     }

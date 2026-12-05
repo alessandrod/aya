@@ -1,6 +1,7 @@
 use assert_matches::assert_matches;
 use aya::{
     Btf, Ebpf,
+    maps::Array,
     programs::{Lsm, LsmAttachType, LsmCgroup, ProgramError, ProgramType},
     sys::{SyscallError, is_program_supported},
     test_helpers::Cgroup,
@@ -27,6 +28,8 @@ fn lsm() {
     let btf = Btf::from_sys_fs().unwrap();
 
     let mut bpf: Ebpf = Ebpf::load(crate::TEST).unwrap();
+    let mut target_tgid = Array::try_from(bpf.map_mut("LSM_TARGET_TGID").unwrap()).unwrap();
+    target_tgid.set(0, &std::process::id(), 0).unwrap();
     let prog = bpf.program_mut("test_lsm").unwrap();
     let prog: &mut Lsm = prog.try_into().unwrap();
     prog.load("socket_bind", &btf).unwrap();

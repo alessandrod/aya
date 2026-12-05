@@ -43,7 +43,7 @@ fn test_uprobe_cookie() {
                 cookie: Some(cookie),
             }],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap()
     };

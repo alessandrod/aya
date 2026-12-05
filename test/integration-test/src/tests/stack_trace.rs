@@ -44,7 +44,7 @@ fn record_stackid(#[case] stacks_map: &str, #[case] result_map: &str, #[case] pr
         .attach(
             ["trigger_record_stackid"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap_or_else(|err| panic!("attach {prog}: {err}"));
 

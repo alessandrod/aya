@@ -56,7 +56,7 @@ fn emit_event(#[case] bpf_obj: &[u8], #[case] events_map: &str, #[case] prog: &s
         .attach(
             ["trigger_emit_event"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap_or_else(|err| panic!("attach {prog}: {err}"));
 
@@ -115,7 +115,7 @@ fn read_counter() {
         .attach(
             ["trigger_emit_event"],
             "/proc/self/exe",
-            UProbeScope::AllProcesses,
+            UProbeScope::CallingProcess,
         )
         .unwrap();
 
