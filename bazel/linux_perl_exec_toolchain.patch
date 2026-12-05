@@ -1,0 +1,10 @@
+Resolve Perl for the execution platform. With rules_perl 2.x, the target
+toolchain selects an ARM64 interpreter for an ARM64 kernel even when the
+assembly generator runs on an x86-64 worker.
+
+diff --git a/internal/linux_objects.bzl b/internal/linux_objects.bzl
+--- a/internal/linux_objects.bzl
++++ b/internal/linux_objects.bzl
+@@ -8 +8 @@
+-_PERL_TOOLCHAIN = "@rules_perl//perl:toolchain_type"
++_PERL_TOOLCHAIN = "@rules_perl//perl:exec_toolchain_type"

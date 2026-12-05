@@ -23,6 +23,10 @@ bazel_dep(name = "llvm", version = "0.8.27")
 bazel_dep(name = "pahole", version = "1.31")
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_cc", version = "0.2.29")
+
+# Linux kernel assembly generators use the static Perl interpreter.
+bazel_dep(name = "rules_perl", version = "2.1.0", dev_dependency = True)
+
 bazel_dep(name = "rules_qemu", version = "0.3.0")
 bazel_dep(name = "rules_rs", version = "0.2.6")
 
@@ -49,6 +53,9 @@ single_version_override(
 archive_override(
     module_name = "linux.bzl",
     integrity = "sha256-2gveHVEG4EE5x3N4kDnUftB7ed/6RRFslFwDquObqRg=",
+    patch_strip = 1,
+    # Resolve Perl for the worker that generates assembly for the guest.
+    patches = ["//bazel:linux_perl_exec_toolchain.patch"],
     strip_prefix = "linux.bzl-e18628f3e177022c2ff0cf93a2e5f2d408f7d2fc",
     urls = ["https://github.com/hermeticbuild/linux.bzl/archive/e18628f3e177022c2ff0cf93a2e5f2d408f7d2fc.tar.gz"],
 )

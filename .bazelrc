@@ -44,9 +44,11 @@ common:remote --experimental_profile_include_primary_output
 common:remote --noexperimental_throttle_remote_action_building
 common:remote --jobs=400
 
-# Use the RBE platform to execute remote actions and build remote test targets.
-common:remote --extra_execution_platforms=//bazel/toolchains:rbe_x86_64_linux
-test:remote --platforms=//bazel/toolchains:rbe_x86_64_linux
+# Make Linux toolchains available for remote actions.
+common:remote --extra_execution_platforms=//platforms:ci_x86_64_gnu
+# Bazel defaults the target platform to the client host. Select Linux here
+# so the same GNU test binaries are built from macOS and Linux clients.
+test:remote --platforms=//platforms:ci_x86_64_gnu
 
 # Fork PRs use this intentionally public BuildBuddy key.
 common:ci --config=remote
