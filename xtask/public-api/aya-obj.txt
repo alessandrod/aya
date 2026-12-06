@@ -5335,6 +5335,7 @@ pub aya_obj::obj::ParseError::InvalidKernelVersion
 pub aya_obj::obj::ParseError::InvalidKernelVersion::data: alloc::vec::Vec<u8>
 pub aya_obj::obj::ParseError::InvalidLicense
 pub aya_obj::obj::ParseError::InvalidLicense::data: alloc::vec::Vec<u8>
+pub aya_obj::obj::ParseError::InvalidLicense::source: core::ffi::c_str::FromBytesWithNulError
 pub aya_obj::obj::ParseError::InvalidMapDefinition
 pub aya_obj::obj::ParseError::InvalidMapDefinition::name: alloc::string::String
 pub aya_obj::obj::ParseError::InvalidProgramCode
@@ -5347,8 +5348,6 @@ pub aya_obj::obj::ParseError::MapNotFound
 pub aya_obj::obj::ParseError::MapNotFound::index: usize
 pub aya_obj::obj::ParseError::MapSymbolNameNotFound
 pub aya_obj::obj::ParseError::MapSymbolNameNotFound::i: usize
-pub aya_obj::obj::ParseError::MissingLicenseNullTerminator
-pub aya_obj::obj::ParseError::MissingLicenseNullTerminator::data: alloc::vec::Vec<u8>
 pub aya_obj::obj::ParseError::NoBTF
 pub aya_obj::obj::ParseError::NoSymbolsForSection
 pub aya_obj::obj::ParseError::NoSymbolsForSection::section_name: alloc::string::String
@@ -6010,6 +6009,7 @@ pub aya_obj::ParseError::InvalidKernelVersion
 pub aya_obj::ParseError::InvalidKernelVersion::data: alloc::vec::Vec<u8>
 pub aya_obj::ParseError::InvalidLicense
 pub aya_obj::ParseError::InvalidLicense::data: alloc::vec::Vec<u8>
+pub aya_obj::ParseError::InvalidLicense::source: core::ffi::c_str::FromBytesWithNulError
 pub aya_obj::ParseError::InvalidMapDefinition
 pub aya_obj::ParseError::InvalidMapDefinition::name: alloc::string::String
 pub aya_obj::ParseError::InvalidProgramCode
@@ -6022,8 +6022,6 @@ pub aya_obj::ParseError::MapNotFound
 pub aya_obj::ParseError::MapNotFound::index: usize
 pub aya_obj::ParseError::MapSymbolNameNotFound
 pub aya_obj::ParseError::MapSymbolNameNotFound::i: usize
-pub aya_obj::ParseError::MissingLicenseNullTerminator
-pub aya_obj::ParseError::MissingLicenseNullTerminator::data: alloc::vec::Vec<u8>
 pub aya_obj::ParseError::NoBTF
 pub aya_obj::ParseError::NoSymbolsForSection
 pub aya_obj::ParseError::NoSymbolsForSection::section_name: alloc::string::String

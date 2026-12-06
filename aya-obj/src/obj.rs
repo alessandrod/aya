@@ -474,10 +474,11 @@ impl Object {
         let obj = object::read::File::parse(data).map_err(ParseError::ElfError)?;
         let endianness = obj.endianness();
 
-        let license = if let Some(section) = obj.section_by_name("license") {
-            parse_license(Section::try_from(&section)?.data)?
+        let license_section = obj.section_by_name("license");
+        let license = if let Some(section) = &license_section {
+            parse_license(Section::try_from(section)?.data)?
         } else {
-            CString::new("GPL").unwrap()
+            c"GPL"
         };
 
         let kernel_version = if let Some(section) = obj.section_by_name("version") {
@@ -486,7 +487,7 @@ impl Object {
             None
         };
 
-        let mut bpf_obj = Self::new(endianness, license, kernel_version);
+        let mut bpf_obj = Self::new(endianness, license.to_owned(), kernel_version);
 
         if let Some(symbol_table) = obj.symbol_table() {
             for symbol in symbol_table.symbols() {
@@ -980,11 +981,14 @@ pub enum ParseError {
     #[error("BTF error")]
     BtfError(#[from] BtfError),
 
-    #[error("invalid license `{data:?}`: missing NULL terminator")]
-    MissingLicenseNullTerminator { data: Vec<u8> },
-
-    #[error("invalid license `{data:?}`")]
-    InvalidLicense { data: Vec<u8> },
+    /// The license section does not contain a valid C string.
+    #[error("invalid license `{data:?}`: {source}")]
+    InvalidLicense {
+        /// The original license section bytes.
+        data: Vec<u8>,
+        /// The error validating the C string.
+        source: FromBytesWithNulError,
+    },
 
     #[error("invalid kernel version `{data:?}`")]
     InvalidKernelVersion { data: Vec<u8> },
@@ -1158,22 +1162,11 @@ impl<'a> TryFrom<&'a ObjSection<'_, '_>> for Section<'a> {
     }
 }
 
-fn parse_license(data: &[u8]) -> Result<CString, ParseError> {
-    if data.len() < 2 {
-        return Err(ParseError::InvalidLicense {
-            data: data.to_vec(),
-        });
-    }
-    CStr::from_bytes_with_nul(data)
-        .map_err(|err| match err {
-            FromBytesWithNulError::NotNulTerminated => ParseError::MissingLicenseNullTerminator {
-                data: data.to_vec(),
-            },
-            FromBytesWithNulError::InteriorNul { position: _ } => ParseError::InvalidLicense {
-                data: data.to_vec(),
-            },
-        })
-        .map(ToOwned::to_owned)
+fn parse_license(data: &[u8]) -> Result<&CStr, ParseError> {
+    CStr::from_bytes_with_nul(data).map_err(|source| ParseError::InvalidLicense {
+        data: data.to_vec(),
+        source,
+    })
 }
 
 fn parse_version(data: &[u8], endianness: Endianness) -> Result<Option<u32>, ParseError> {
@@ -1621,18 +1614,24 @@ mod tests {
         assert_matches!(Object::parse(&b"foo"[..]), Err(ParseError::ElfError(_)))
     }
 
-    #[test]
-    fn test_parse_license() {
-        assert_matches!(parse_license(b""), Err(ParseError::InvalidLicense { .. }));
-
-        assert_matches!(parse_license(b"\0"), Err(ParseError::InvalidLicense { .. }));
-
-        assert_matches!(
-            parse_license(b"GPL"),
-            Err(ParseError::MissingLicenseNullTerminator { .. })
-        );
-
-        assert_eq!(parse_license(b"GPL\0").unwrap().to_str().unwrap(), "GPL");
+    #[rstest]
+    #[case::gpl(b"GPL\0", Ok(c"GPL"))]
+    #[case::empty_license(b"\0", Ok(c""))]
+    #[case::empty_section(b"", Err(FromBytesWithNulError::NotNulTerminated))]
+    #[case::missing_terminator(b"GPL", Err(FromBytesWithNulError::NotNulTerminated))]
+    #[case::interior_nul(b"GP\0L\0", Err(FromBytesWithNulError::InteriorNul { position: 2 }))]
+    fn test_parse_license(
+        #[case] data: &[u8],
+        #[case] expected: Result<&CStr, FromBytesWithNulError>,
+    ) {
+        let result = parse_license(data).map_err(|error| match error {
+            ParseError::InvalidLicense { data: raw, source } => {
+                assert_eq!(raw, data);
+                source
+            }
+            error => panic!("unexpected license error: {error:?}"),
+        });
+        assert_eq!(result, expected);
     }
 
     #[expect(
