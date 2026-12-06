@@ -217,7 +217,7 @@ impl Relocation {
     }
 }
 
-impl Object {
+impl Object<'_> {
     /// Relocates programs inside this object file with loaded BTF info.
     pub fn relocate_btf(&mut self, target_btf: &Btf) -> Result<(), BtfRelocationError> {
         let (Some(local_btf), Some(btf_ext)) = (&self.btf, &self.btf_ext) else {

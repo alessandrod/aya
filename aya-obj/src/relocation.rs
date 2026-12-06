@@ -139,7 +139,7 @@ impl Symbol {
     }
 }
 
-impl Object {
+impl Object<'_> {
     /// Relocates the map references
     pub fn relocate_maps<'a, I: Iterator<Item = (&'a str, RawFd, &'a Map)>>(
         &mut self,

@@ -1,10 +1,10 @@
 //! Object file loading, parsing, and relocation.
 
 use std::{
-    borrow::ToOwned as _,
+    borrow::{Cow, ToOwned as _},
     cell::LazyCell,
     collections::BTreeMap,
-    ffi::{CStr, CString, FromBytesWithNulError},
+    ffi::{CStr, FromBytesWithNulError},
     mem, ptr,
     slice::from_raw_parts_mut,
     str::FromStr,
@@ -37,11 +37,11 @@ const KERNEL_VERSION_ANY: u32 = 0xFFFF_FFFE;
 
 /// The loaded object file representation
 #[derive(Clone, Debug)]
-pub struct Object {
+pub struct Object<'a> {
     /// The endianness
     pub endianness: Endianness,
     /// Program license
-    pub license: CString,
+    pub license: Cow<'a, CStr>,
     /// Kernel version
     pub kernel_version: Option<u32>,
     /// Program BTF
@@ -52,7 +52,7 @@ pub struct Object {
     pub maps: HashMap<String, Map>,
     /// A hash map of programs, using the program names parsed
     /// in [`ProgramSection`]s as keys.
-    pub programs: HashMap<String, Program>,
+    pub programs: HashMap<String, Program<'a>>,
     /// Functions
     pub functions: BTreeMap<(usize, u64), Function>,
     pub(crate) relocations: HashMap<SectionIndex, HashMap<u64, Relocation>>,
@@ -66,9 +66,9 @@ pub struct Object {
 
 /// An eBPF program
 #[derive(Debug, Clone)]
-pub struct Program {
+pub struct Program<'a> {
     /// The license
-    pub license: CString,
+    pub license: Cow<'a, CStr>,
     /// The kernel version
     pub kernel_version: Option<u32>,
     /// The section containing the program
@@ -79,7 +79,24 @@ pub struct Program {
     pub address: u64,
 }
 
-impl Program {
+impl Program<'_> {
+    fn into_owned(self) -> Program<'static> {
+        let Self {
+            license,
+            kernel_version,
+            section,
+            section_index,
+            address,
+        } = self;
+        Program {
+            license: license.into_owned().into(),
+            kernel_version,
+            section,
+            section_index,
+            address,
+        }
+    }
+
     /// The key used by [`Object::functions`]
     pub const fn function_key(&self) -> (usize, u64) {
         (self.section_index, self.address)
@@ -468,26 +485,30 @@ impl FromStr for ProgramSection {
     }
 }
 
-impl Object {
+impl<'a> Object<'a> {
     /// Parses the binary data as an object file into an [Object]
-    pub fn parse(data: &[u8]) -> Result<Self, ParseError> {
+    pub fn parse(data: &'a [u8]) -> Result<Self, ParseError> {
         let obj = object::read::File::parse(data).map_err(ParseError::ElfError)?;
         let endianness = obj.endianness();
 
-        let license_section = obj.section_by_name("license");
-        let license = if let Some(section) = &license_section {
-            parse_license(Section::try_from(section)?.data)?
+        let license = if let Some(section) = obj.section_by_name("license") {
+            let SectionIndex(index) = section.index();
+            let data = section
+                .data()
+                .map_err(|error| ParseError::SectionError { index, error })?;
+            parse_license(data)?
         } else {
             c"GPL"
         };
 
         let kernel_version = if let Some(section) = obj.section_by_name("version") {
-            parse_version(Section::try_from(&section)?.data, endianness)?
+            let section = Section::try_from(&section)?;
+            parse_version(section.data, endianness)?
         } else {
             None
         };
 
-        let mut bpf_obj = Self::new(endianness, license.to_owned(), kernel_version);
+        let mut bpf_obj = Self::new(endianness, license.into(), kernel_version);
 
         if let Some(symbol_table) = obj.symbol_table() {
             for symbol in symbol_table.symbols() {
@@ -545,7 +566,44 @@ impl Object {
         Ok(bpf_obj)
     }
 
-    fn new(endianness: Endianness, license: CString, kernel_version: Option<u32>) -> Self {
+    /// Converts this object into one that can outlive the input bytes.
+    pub fn into_owned(self) -> Object<'static> {
+        let Self {
+            endianness,
+            license,
+            kernel_version,
+            btf,
+            btf_ext,
+            maps,
+            programs,
+            functions,
+            relocations,
+            symbol_table,
+            symbols_by_section,
+            section_infos,
+            symbol_offset_by_name,
+        } = self;
+        Object {
+            endianness,
+            license: license.into_owned().into(),
+            kernel_version,
+            btf,
+            btf_ext,
+            maps,
+            programs: programs
+                .into_iter()
+                .map(|(name, program)| (name, program.into_owned()))
+                .collect(),
+            functions,
+            relocations,
+            symbol_table,
+            symbols_by_section,
+            section_infos,
+            symbol_offset_by_name,
+        }
+    }
+
+    fn new(endianness: Endianness, license: Cow<'a, CStr>, kernel_version: Option<u32>) -> Self {
         Self {
             endianness,
             license,
@@ -668,7 +726,7 @@ impl Object {
         program_section: ProgramSection,
         name: String,
         symbol: &Symbol,
-    ) -> Result<(Program, Function), ParseError> {
+    ) -> Result<(Program<'a>, Function), ParseError> {
         let offset = symbol.address as usize - section.address as usize;
         let (func_info, line_info, func_info_rec_size, line_info_rec_size) =
             get_func_and_line_info(self.btf_ext.as_ref(), symbol, section, offset, true);
@@ -821,7 +879,7 @@ impl Object {
     // Parses multiple map definition contained in a single `maps` section (which is
     // different from `.maps` which is used for BTF). We can tell where each map is
     // based on the symbol table.
-    fn parse_maps_section<'a, I: Iterator<Item = &'a usize>>(
+    fn parse_maps_section<'symbols, I: Iterator<Item = &'symbols usize>>(
         &self,
         maps: &mut HashMap<String, Map>,
         section: &Section<'_>,
@@ -1562,7 +1620,7 @@ mod tests {
         }
     }
 
-    fn fake_sym(obj: &mut Object, section_index: usize, address: u64, name: &str, size: u64) {
+    fn fake_sym(obj: &mut Object<'_>, section_index: usize, address: u64, name: &str, size: u64) {
         let idx = obj.symbol_table.len();
         obj.symbol_table.insert(
             idx + 1,
@@ -1756,8 +1814,8 @@ mod tests {
         )
     }
 
-    fn fake_obj() -> Object {
-        Object::new(Endianness::Little, CString::new("GPL").unwrap(), None)
+    fn fake_obj() -> Object<'static> {
+        Object::new(Endianness::Little, c"GPL".into(), None)
     }
 
     #[test]

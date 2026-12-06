@@ -599,7 +599,7 @@ impl Program {
 #[derive(Debug)]
 pub(crate) struct ProgramData<T: Link> {
     pub(crate) name: Option<Cow<'static, str>>,
-    pub(crate) obj: Option<(aya_obj::Program, aya_obj::Function)>,
+    pub(crate) obj: Option<(aya_obj::Program<'static>, aya_obj::Function)>,
     pub(crate) fd: Option<ProgramFd>,
     pub(crate) links: Links<T>,
     pub(crate) attach_btf_obj_fd: Option<crate::MockableFd>,
@@ -614,7 +614,7 @@ pub(crate) struct ProgramData<T: Link> {
 impl<T: Link> ProgramData<T> {
     pub(crate) fn new(
         name: Option<Cow<'static, str>>,
-        obj: (aya_obj::Program, aya_obj::Function),
+        obj: (aya_obj::Program<'static>, aya_obj::Function),
         btf_fd: Option<Arc<crate::MockableFd>>,
         verifier_log_level: VerifierLogLevel,
     ) -> Self {

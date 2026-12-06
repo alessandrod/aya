@@ -5,7 +5,7 @@ use crate::{
     util::{HashMap, HashSet},
 };
 
-impl Object {
+impl Object<'_> {
     /// Returns true if this object contains typed kernel symbols.
     pub fn has_typed_ksyms(&self) -> bool {
         self.btf
@@ -476,7 +476,7 @@ impl ExternCollection {
 
 #[cfg(test)]
 mod tests {
-    use std::{collections::BTreeMap, ffi::CString};
+    use std::collections::BTreeMap;
 
     use object::Endianness;
 
@@ -489,13 +489,13 @@ mod tests {
         },
     };
 
-    fn object_with_externs(externs: ExternCollection) -> Object {
+    fn object_with_externs(externs: ExternCollection) -> Object<'static> {
         let mut btf = Btf::new();
         btf.externs = externs;
 
         Object {
             endianness: Endianness::default(),
-            license: CString::new("GPL").unwrap(),
+            license: c"GPL".into(),
             kernel_version: None,
             btf: Some(btf),
             btf_ext: None,
@@ -510,12 +510,12 @@ mod tests {
         }
     }
 
-    fn object_with_btf_and_externs(mut btf: Btf, externs: ExternCollection) -> Object {
+    fn object_with_btf_and_externs(mut btf: Btf, externs: ExternCollection) -> Object<'static> {
         btf.externs = externs;
 
         Object {
             endianness: Endianness::default(),
-            license: CString::new("GPL").unwrap(),
+            license: c"GPL".into(),
             kernel_version: None,
             btf: Some(btf),
             btf_ext: None,
@@ -681,7 +681,7 @@ mod tests {
     mod kallsyms_tests {
         use super::*;
 
-        impl Object {
+        impl Object<'_> {
             /// Resolves typeless ksym addresses by matching symbol names against parsed kallsyms lines.
             fn resolve_kallsyms_from_lines<I, S, U>(
                 &mut self,

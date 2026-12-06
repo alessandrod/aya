@@ -132,7 +132,7 @@ fn find_symbol_by_name<'a>(
         .find(|sym| sym.name.as_deref() == Some(name))
 }
 
-impl Object {
+impl Object<'_> {
     /// Collects extern kernel symbols from BTF datasec entries.
     pub(crate) fn collect_ksyms_from_btf(&mut self) -> Result<(), BtfError> {
         let Some(btf) = self.btf.as_mut() else {

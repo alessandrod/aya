@@ -930,7 +930,7 @@ impl Default for Btf {
     }
 }
 
-impl Object {
+impl Object<'_> {
     /// Fixes up and sanitizes BTF data.
     ///
     /// Mostly, it removes unsupported types and works around LLVM behaviours.
