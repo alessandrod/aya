@@ -1,8 +1,11 @@
+load("@crates//aya-ebpf-macros:data.bzl", "all_crate_deps", "crate_data")
 load("//bazel:rust.bzl", "aya_rust_crate")
 load("//bazel:starlark_sources.bzl", "starlark_sources")
 
 aya_rust_crate(
     name = "aya-ebpf-macros",
+    all_crate_deps = all_crate_deps,
+    crate_data = crate_data(),
     proc_macro = True,
 )
 

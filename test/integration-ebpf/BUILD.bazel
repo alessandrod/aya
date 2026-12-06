@@ -1,16 +1,19 @@
+load("@crates//integration-ebpf:data.bzl", "all_crate_deps", "crate_data")
 load("//bazel:bpf.bzl", "bpfeb_filegroup", "bpfel_filegroup")
-load("//bazel:rust.bzl", "aya_crate_binary_names", "aya_rust_crate")
+load("//bazel:rust.bzl", "aya_rust_crate")
 load("//bazel:starlark_sources.bzl", "starlark_sources")
 
-INTEGRATION_EBPF_BINS = aya_crate_binary_names()
+INTEGRATION_EBPF_BINS = sorted(crate_data().get("binaries", {}))
 
 aya_rust_crate(
     name = "integration-ebpf",
+    all_crate_deps = all_crate_deps,
     binary_rustc_flags = [
         "-Clink-arg=--btf",
     ],
     binary_unit_tests = [],
     build_script = False,
+    crate_data = crate_data(),
     ebpf = True,
 )
 

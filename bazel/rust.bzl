@@ -1,7 +1,5 @@
 """Aya Rust package build rules."""
 
-load("@crates//:data.bzl", "DEP_DATA")
-load("@crates//:defs.bzl", "all_crate_deps")
 load("@rules_rs//rs:cargo_build_script.bzl", "cargo_build_script")
 load(
     "@rules_rust//rust:defs.bzl",
@@ -15,11 +13,10 @@ load("//bazel:bpf.bzl", "BPF_BUILD_SCRIPT_ENV", "BPF_RUSTC_FLAGS")
 def _crate_name(name):
     return name.replace("-", "_")
 
-def aya_crate_binary_names():
-    return sorted(DEP_DATA.get(native.package_name(), {}).get("binaries", {}).keys())
-
 def aya_rust_crate(
         name,
+        all_crate_deps,
+        crate_data,
         ebpf = False,
         proc_macro = False,
         build_script = True,
@@ -34,6 +31,8 @@ def aya_rust_crate(
 
     Args:
       name: Cargo package name and primary Bazel target name.
+      all_crate_deps: Dependency accessor from the package's generated data.bzl.
+      crate_data: Metadata from the package's generated data.bzl.
       ebpf: Whether to compile the package for an eBPF target.
       proc_macro: Whether the package library is a procedural macro.
       build_script: Whether to declare a detected `build.rs` target.
@@ -47,11 +46,10 @@ def aya_rust_crate(
     """
     build_script_env = BPF_BUILD_SCRIPT_ENV if ebpf else {}
     rustc_flags = BPF_RUSTC_FLAGS if ebpf else []
-    dep_data = DEP_DATA.get(native.package_name(), {})
-    binaries = dep_data.get("binaries", {})
+    binaries = crate_data.get("binaries", {})
     if crate_features == None:
-        crate_features = dep_data.get("crate_features", [])
-        features_by_platform = dep_data.get("crate_features_by_platform", {})
+        crate_features = crate_data.get("crate_features", [])
+        features_by_platform = crate_data.get("crate_features_by_platform", {})
         if features_by_platform:
             crate_features = crate_features + select(features_by_platform | {"//conditions:default": []})
     if binary_unit_tests == None:

@@ -1,9 +1,12 @@
+load("@crates//aya:data.bzl", "all_crate_deps", "crate_data")
 load("@rules_rust//rust:defs.bzl", "rust_doc_test")
 load("//bazel:rust.bzl", "aya_rust_crate")
 load("//bazel:starlark_sources.bzl", "starlark_sources")
 
 aya_rust_crate(
     name = "aya",
+    all_crate_deps = all_crate_deps,
+    crate_data = crate_data(),
 )
 
 rust_doc_test(
