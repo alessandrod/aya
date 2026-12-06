@@ -97,7 +97,6 @@
     "https://bcr.bazel.build/modules/buildifier_prebuilt/10.2.0/MODULE.bazel": "6ec9f7e2780051ffe5ec5c97fdba902ed1b87d1a1a3e30c14f3b65204ae96d2a",
     "https://bcr.bazel.build/modules/buildifier_prebuilt/10.2.0/source.json": "54266232f18a28795b8a6192c557f3e4df57a8e0b6fa2e1911d1c2154d4f0556",
     "https://bcr.bazel.build/modules/buildifier_prebuilt/6.4.0/MODULE.bazel": "37389c6b5a40c59410b4226d3bb54b08637f393d66e2fa57925c6fcf68e64bf4",
-    "https://bcr.bazel.build/modules/buildifier_prebuilt/8.2.1.1/MODULE.bazel": "2e2e306add04b7c7cd21e73c9293dcbd7528a08a84338e919036f402eb6b1e2e",
     "https://bcr.bazel.build/modules/buildozer/8.5.1/MODULE.bazel": "a35d9561b3fc5b18797c330793e99e3b834a473d5fbd3d7d7634aafc9bdb6f8f",
     "https://bcr.bazel.build/modules/buildozer/8.5.1/source.json": "e3386e6ff4529f2442800dee47ad28d3e6487f36a1f75ae39ae56c70f0cd2fbd",
     "https://bcr.bazel.build/modules/bzip2/1.0.8.bcr.3/MODULE.bazel": "29ecf4babfd3c762be00d7573c288c083672ab60e79c833ff7f49ee662e54471",
@@ -115,7 +114,6 @@
     "https://bcr.bazel.build/modules/gazelle/0.33.0/MODULE.bazel": "a13a0f279b462b784fb8dd52a4074526c4a2afe70e114c7d09066097a46b3350",
     "https://bcr.bazel.build/modules/gazelle/0.34.0/MODULE.bazel": "abdd8ce4d70978933209db92e436deb3a8b737859e9354fb5fd11fb5c2004c8a",
     "https://bcr.bazel.build/modules/gazelle/0.36.0/MODULE.bazel": "e375d5d6e9a6ca59b0cb38b0540bc9a05b6aa926d322f2de268ad267a2ee74c0",
-    "https://bcr.bazel.build/modules/gazelle/0.47.0/MODULE.bazel": "b61bb007c4efad134aa30ee7f4a8e2a39b22aa5685f005edaa022fbd1de43ebc",
     "https://bcr.bazel.build/modules/gazelle/0.51.3/MODULE.bazel": "618a729142f66de1e2cb776d026413763be5b80d5e3d29ffb9d3d90c5defde90",
     "https://bcr.bazel.build/modules/gazelle/0.51.3/source.json": "fbe5312a01fb4a2a58caff4a0d40dcf384b6f0bda75e85546663360da1d7538a",
     "https://bcr.bazel.build/modules/google_benchmark/1.8.2/MODULE.bazel": "a70cf1bba851000ba93b58ae2f6d76490a9feb74192e57ab8e8ff13c34ec50cb",
@@ -140,7 +138,10 @@
     "https://bcr.bazel.build/modules/libpfm/4.11.0/MODULE.bazel": "45061ff025b301940f1e30d2c16bea596c25b176c8b6b3087e92615adbd52902",
     "https://bcr.bazel.build/modules/libxml2/2.15.3/MODULE.bazel": "a6bffafd8aa8b0c13eaa4bf25d55be188ec8548549395f03e98c39bab264adaa",
     "https://bcr.bazel.build/modules/libxml2/2.15.3/source.json": "fd7c420cb14981416c9fadd0db555bd1e249355e0e5b63b2ce15b92996b5fbfb",
-    "https://bcr.bazel.build/modules/llvm/0.7.1/MODULE.bazel": "74ac75efc6385b8a95d83bfa36ad399500f747c3d0f50287f9b6f9e854ec4814",
+    "https://bcr.bazel.build/modules/linux.bzl/0.0.5/MODULE.bazel": "997b61d90adcd5d1b87574df0e5874ee13c9c150321c1fa0276b6368a95cb4f1",
+    "https://bcr.bazel.build/modules/linux.bzl/0.0.5/source.json": "c071b89c660af21e408facc2c1ac39687118f8160e84771ca204ceb1a4b5d973",
+    "https://bcr.bazel.build/modules/llvm/0.8.14/MODULE.bazel": "4e32f919f53cc2127370af20cb9121b0ca082abe43e223de2a058a40d756b813",
+    "https://bcr.bazel.build/modules/llvm/0.8.14/source.json": "38f261d02ef6e44ed0eaee23e69dadd1d7692d14d31feb758d54759605b2a41e",
     "https://bcr.bazel.build/modules/llvm/0.8.18/MODULE.bazel": "56d507d49c02498731fa5a95fa48a778368f2d23c0f6184a578d057e58830458",
     "https://bcr.bazel.build/modules/llvm/0.8.27/MODULE.bazel": "1abc4db629a4b3c975682b8402a5e5b6885a5dfe8e07411917ecedaf6d9529f5",
     "https://bcr.bazel.build/modules/llvm/0.8.27/source.json": "9172db076ba2be8df939e98adbe9624a46f4b6dc31171e87e4d1e3ef6a8d3e9f",
@@ -195,6 +196,8 @@
     "https://bcr.bazel.build/modules/rules_apple/3.16.0/MODULE.bazel": "0d1caf0b8375942ce98ea944be754a18874041e4e0459401d925577624d3a54a",
     "https://bcr.bazel.build/modules/rules_apple/4.1.0/MODULE.bazel": "76e10fd4a48038d3fc7c5dc6e63b7063bbf5304a2e3bd42edda6ec660eebea68",
     "https://bcr.bazel.build/modules/rules_apple/4.1.0/source.json": "8ee81e1708756f81b343a5eb2b2f0b953f1d25c4ab3d4a68dc02754872e80715",
+    "https://bcr.bazel.build/modules/rules_bison/0.4.bcr.1/MODULE.bazel": "533fafa678511503c661f36fd36f21d860da785c79116a013ec763668e320bbb",
+    "https://bcr.bazel.build/modules/rules_bison/0.4.bcr.1/source.json": "a59670370c902b0a1bc901303e3783b6247c3df73b1554a32cc00927c5c38504",
     "https://bcr.bazel.build/modules/rules_buf/0.1.1/MODULE.bazel": "6189aec18a4f7caff599ad41b851ab7645d4f1e114aa6431acf9b0666eb92162",
     "https://bcr.bazel.build/modules/rules_buf/0.5.2/MODULE.bazel": "5f2492d284ab9bedf2668178303abf5f3cd7d8cdf85d768951008e88456e9c6a",
     "https://bcr.bazel.build/modules/rules_buf/0.5.2/source.json": "41876d4834c0832de4b393de6e55dfd1cb3b25d3109e4ba90eb7fb57c560e0d9",
@@ -224,8 +227,8 @@
     "https://bcr.bazel.build/modules/rules_cc/0.2.4/MODULE.bazel": "1ff1223dfd24f3ecf8f028446d4a27608aa43c3f41e346d22838a4223980b8cc",
     "https://bcr.bazel.build/modules/rules_cc/0.2.8/MODULE.bazel": "f1df20f0bf22c28192a794f29b501ee2018fa37a3862a1a2132ae2940a23a642",
     "https://bcr.bazel.build/modules/rules_cc/0.2.9/MODULE.bazel": "34263f1dca62ea664265438cef714d7db124c03e1ed55ebb4f1dc860164308d1",
-    "https://bcr.bazel.build/modules/rules_devicetree/0.1.3/MODULE.bazel": "ca424ac4d76f137928f2f69eedbaf7cc2ff25487ebb6dccd87f02ab482ab6d43",
-    "https://bcr.bazel.build/modules/rules_devicetree/0.1.3/source.json": "5d6fd1cafe97f128d0257e8edd16d43fb3f83255e6624d22dd996d4e15160689",
+    "https://bcr.bazel.build/modules/rules_flex/0.4.1/MODULE.bazel": "f3d0e224cdce177fdc17ae8cbae9c7bd7010149b9a9482897d289090b9e78034",
+    "https://bcr.bazel.build/modules/rules_flex/0.4.1/source.json": "09c7de298925d653c98fa242ca490a991703bcfe1da8c4c75432d51c4803e3be",
     "https://bcr.bazel.build/modules/rules_foreign_cc/0.9.0/MODULE.bazel": "c9e8c682bf75b0e7c704166d79b599f93b72cfca5ad7477df596947891feeef6",
     "https://bcr.bazel.build/modules/rules_fuzzing/0.5.2/MODULE.bazel": "40c97d1144356f52905566c55811f13b299453a14ac7769dfba2ac38192337a8",
     "https://bcr.bazel.build/modules/rules_go/0.33.0/MODULE.bazel": "a2b11b64cd24bf94f57454f53288a5dacfe6cb86453eee7761b7637728c1910c",
@@ -234,9 +237,7 @@
     "https://bcr.bazel.build/modules/rules_go/0.41.0/MODULE.bazel": "55861d8e8bb0e62cbd2896f60ff303f62ffcb0eddb74ecb0e5c0cbe36fc292c8",
     "https://bcr.bazel.build/modules/rules_go/0.42.0/MODULE.bazel": "8cfa875b9aa8c6fce2b2e5925e73c1388173ea3c32a0db4d2b4804b453c14270",
     "https://bcr.bazel.build/modules/rules_go/0.46.0/MODULE.bazel": "3477df8bdcc49e698b9d25f734c4f3a9f5931ff34ee48a2c662be168f5f2d3fd",
-    "https://bcr.bazel.build/modules/rules_go/0.53.0/MODULE.bazel": "a4ed760d3ac0dbc0d7b967631a9a3fd9100d28f7d9fcf214b4df87d4bfff5f9a",
     "https://bcr.bazel.build/modules/rules_go/0.59.0/MODULE.bazel": "b7e43e7414a3139a7547d1b4909b29085fbe5182b6c58cbe1ed4c6272815aeae",
-    "https://bcr.bazel.build/modules/rules_go/0.60.0/MODULE.bazel": "4a57ff2ffc2a3570e3c5646575c5a4b07287e91bcdac5d1f72383d51502b48cb",
     "https://bcr.bazel.build/modules/rules_go/0.62.0/MODULE.bazel": "8ee616065c3d2b2f7ac0880108316ce8d0c332b3a30aad24e95c0bc124ec853e",
     "https://bcr.bazel.build/modules/rules_go/0.62.0/source.json": "36d781c558eb7d3bd49dc5e190455714f174232372f15207ab200b4348bda3e6",
     "https://bcr.bazel.build/modules/rules_java/4.0.0/MODULE.bazel": "5a78a7ae82cd1a33cef56dc578c7d2a46ed0dca12643ee45edbb8417899e6f74",
@@ -251,6 +252,7 @@
     "https://bcr.bazel.build/modules/rules_java/7.2.0/MODULE.bazel": "06c0334c9be61e6cef2c8c84a7800cef502063269a5af25ceb100b192453d4ab",
     "https://bcr.bazel.build/modules/rules_java/7.3.2/MODULE.bazel": "50dece891cfdf1741ea230d001aa9c14398062f2b7c066470accace78e412bc2",
     "https://bcr.bazel.build/modules/rules_java/7.6.1/MODULE.bazel": "2f14b7e8a1aa2f67ae92bc69d1ec0fa8d9f827c4e17ff5e5f02e91caa3b2d0fe",
+    "https://bcr.bazel.build/modules/rules_java/8.11.0/MODULE.bazel": "c3d280bc5ff1038dcb3bacb95d3f6b83da8dd27bba57820ec89ea4085da767ad",
     "https://bcr.bazel.build/modules/rules_java/8.3.2/MODULE.bazel": "7336d5511ad5af0b8615fdc7477535a2e4e723a357b6713af439fe8cf0195017",
     "https://bcr.bazel.build/modules/rules_java/8.5.1/MODULE.bazel": "d8a9e38cc5228881f7055a6079f6f7821a073df3744d441978e7a43e20226939",
     "https://bcr.bazel.build/modules/rules_java/8.6.0/MODULE.bazel": "9c064c434606d75a086f15ade5edb514308cccd1544c2b2a89bbac4310e41c71",
@@ -273,7 +275,8 @@
     "https://bcr.bazel.build/modules/rules_license/1.0.0/MODULE.bazel": "a7fda60eefdf3d8c827262ba499957e4df06f659330bbe6cdbdb975b768bb65c",
     "https://bcr.bazel.build/modules/rules_license/1.0.0/source.json": "a52c89e54cc311196e478f8382df91c15f7a2bfdf4c6cd0e2675cc2ff0b56efb",
     "https://bcr.bazel.build/modules/rules_m4/0.3.1/MODULE.bazel": "dcfb70aa14ba4ab99bcda9605d6fd0c8de4531a74bf854fb76ecd9f93a6f1e7e",
-    "https://bcr.bazel.build/modules/rules_m4/0.3.1/source.json": "43e9093a7921c709a70395f4af26da7af6e1419c8e9d76726bce1ea9d90557fd",
+    "https://bcr.bazel.build/modules/rules_m4/0.3.bcr.1/MODULE.bazel": "41d4602bb89a1495fef1e694837f47bf18fc86e4cd7fb00cd6a4f6c0d2c395e4",
+    "https://bcr.bazel.build/modules/rules_m4/0.3.bcr.1/source.json": "0f3dffd7c11d8ae41eaf65ebcca59df6ed0b6cc44bd323129f1070ded71160f5",
     "https://bcr.bazel.build/modules/rules_multirun/0.9.0/MODULE.bazel": "32d628ef586b5b23f67e55886b7bc38913ea4160420d66ae90521dda2ff37df0",
     "https://bcr.bazel.build/modules/rules_multirun/0.9.0/source.json": "e882ba77962fa6c5fe68619e5c7d0374ec9a219fb8d03c42eadaf6d0243771bd",
     "https://bcr.bazel.build/modules/rules_multitool/0.11.0/MODULE.bazel": "8d9dda78d2398e136300d3ef4fbcc89ede7c32c158d8c016fa7d032df41c4aaf",
@@ -290,7 +293,6 @@
     "https://bcr.bazel.build/modules/rules_proto/4.0.0/MODULE.bazel": "a7a7b6ce9bee418c1a760b3d84f83a299ad6952f9903c67f19e4edd964894e06",
     "https://bcr.bazel.build/modules/rules_proto/5.3.0-21.7/MODULE.bazel": "e8dff86b0971688790ae75528fe1813f71809b5afd57facb44dad9e8eca631b7",
     "https://bcr.bazel.build/modules/rules_proto/6.0.0-rc1/MODULE.bazel": "1e5b502e2e1a9e825eef74476a5a1ee524a92297085015a052510b09a1a09483",
-    "https://bcr.bazel.build/modules/rules_proto/6.0.0/MODULE.bazel": "b531d7f09f58dce456cd61b4579ce8c86b38544da75184eadaf0a7cb7966453f",
     "https://bcr.bazel.build/modules/rules_proto/6.0.2/MODULE.bazel": "ce916b775a62b90b61888052a416ccdda405212b6aaeb39522f7dc53431a5e73",
     "https://bcr.bazel.build/modules/rules_proto/7.0.2/MODULE.bazel": "bf81793bd6d2ad89a37a40693e56c61b0ee30f7a7fdbaf3eabbf5f39de47dea2",
     "https://bcr.bazel.build/modules/rules_proto/7.1.0/MODULE.bazel": "002d62d9108f75bb807cd56245d45648f38275cb3a99dcd45dfb864c5d74cb96",
@@ -313,6 +315,7 @@
     "https://bcr.bazel.build/modules/rules_python/1.8.0/source.json": "356397eed5b46971d8c585c92098d70495078a80bf18bebcb4209f44b495f3e6",
     "https://bcr.bazel.build/modules/rules_qemu/0.3.0/MODULE.bazel": "2ddd5524b5a8eeee5fb4049018e99111232206c9c37e2cd063a78190cc18f94f",
     "https://bcr.bazel.build/modules/rules_qemu/0.3.0/source.json": "40443bb588205be9bb19455d576579a916f72d3faf5704c9934808581a21da18",
+    "https://bcr.bazel.build/modules/rules_rs/0.1.0/MODULE.bazel": "08c089c1aa0d823a6fa3e7718d75b8acc0e9fe1a726aead8aa1a758ddc0a3cde",
     "https://bcr.bazel.build/modules/rules_rs/0.2.6/MODULE.bazel": "dd7ea99febdf3ef518f0f130829bfb1821058db9e2e2e5ef29b4be1d275c9bfc",
     "https://bcr.bazel.build/modules/rules_rs/0.2.6/source.json": "1a393a4bbdcd6cea28a9fde88231bc3ac08c3e28e529d823dc10f947809b74a1",
     "https://bcr.bazel.build/modules/rules_shell/0.2.0/MODULE.bazel": "fda8a652ab3c7d8fee214de05e7a9916d8b28082234e8d2c0094505c5268ed3c",
@@ -344,7 +347,6 @@
     "https://bcr.bazel.build/modules/tar.bzl/0.10.4/source.json": "20143442376c03426f6135292ba02d825cb75308aa47e6bf42dd4cc5a435c2ff",
     "https://bcr.bazel.build/modules/tar.bzl/0.2.1/MODULE.bazel": "52d1c00a80a8cc67acbd01649e83d8dd6a9dc426a6c0b754a04fe8c219c76468",
     "https://bcr.bazel.build/modules/tar.bzl/0.5.1/MODULE.bazel": "7c2eb3dcfc53b0f3d6f9acdfd911ca803eaf92aadf54f8ca6e4c1f3aee288351",
-    "https://bcr.bazel.build/modules/tar.bzl/0.9.0/MODULE.bazel": "452a22d7f02b1c9d7a22ab25edf20f46f3e1101f0f67dc4bfbf9a474ddf02445",
     "https://bcr.bazel.build/modules/toml2json/0.0.29/MODULE.bazel": "879ae5df78c731c7e77433bfda5bedfce473587460098b06e3decb329ea98aa1",
     "https://bcr.bazel.build/modules/toml2json/0.0.29/source.json": "0727891ba580d34d3757491082a12b601a4efd6070a0c55b9ac18082ecd49089",
     "https://bcr.bazel.build/modules/upb/0.0.0-20220923-a547704/MODULE.bazel": "7298990c00040a0e2f121f6c32544bab27d4452f80d9ce51349b1a28f3005c43",
@@ -463,6 +465,262 @@
         }
       }
     },
+    "@@linux.bzl+//:extensions.bzl%linux_images": {
+      "os:linux,arch:amd64": {
+        "bzlTransitiveDigest": "na4UlOQh7TTfsriDsAOwa5EHsZ/ammNAXPT6dx+DB5A=",
+        "usagesDigest": "2mSwgPlGVWZI94nGTJLYCnlgX49AwY+Eg/ZaMra5PGQ=",
+        "recordedInputs": [
+          "REPO_MAPPING:,aya_linux_6_18_2 +linux_source_repository+aya_linux_6_18_2",
+          "REPO_MAPPING:,llvm llvm+0.8.27",
+          "REPO_MAPPING:linux.bzl+,llvm llvm+0.8.14",
+          "REPO_MAPPING:linux.bzl+,platforms platforms",
+          "REPO_MAPPING:llvm+0.8.14,llvm-toolchain-minimal-22.1.8-linux-amd64 llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64"
+        ],
+        "generatedRepoSpecs": {
+          "aya_aarch64_kernel__linux_graph__x86_64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_aarch64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "x86_64",
+              "linux_arch": "x86",
+              "target_triple": "x86_64-linux-gnu"
+            }
+          },
+          "aya_aarch64_kernel__linux_graph__aarch64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_aarch64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "aarch64",
+              "linux_arch": "arm64",
+              "target_triple": "aarch64-linux-gnu"
+            }
+          },
+          "aya_aarch64_kernel__linux_graph__armv7": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_aarch64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "armv7",
+              "linux_arch": "arm",
+              "target_triple": "arm-linux-gnueabi"
+            }
+          },
+          "aya_aarch64_kernel": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_extension.bzl%_linux_image_facade_repository",
+            "attributes": {
+              "graph_repos": {
+                "x86_64": "aya_aarch64_kernel__linux_graph__x86_64",
+                "aarch64": "aya_aarch64_kernel__linux_graph__aarch64",
+                "armv7": "aya_aarch64_kernel__linux_graph__armv7"
+              },
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "variants": []
+            }
+          },
+          "aya_x86_64_kernel__linux_graph__x86_64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_x86_64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "x86_64",
+              "linux_arch": "x86",
+              "target_triple": "x86_64-linux-gnu"
+            }
+          },
+          "aya_x86_64_kernel__linux_graph__aarch64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_x86_64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "aarch64",
+              "linux_arch": "arm64",
+              "target_triple": "aarch64-linux-gnu"
+            }
+          },
+          "aya_x86_64_kernel__linux_graph__armv7": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_x86_64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-linux-amd64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "armv7",
+              "linux_arch": "arm",
+              "target_triple": "arm-linux-gnueabi"
+            }
+          },
+          "aya_x86_64_kernel": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_extension.bzl%_linux_image_facade_repository",
+            "attributes": {
+              "graph_repos": {
+                "x86_64": "aya_x86_64_kernel__linux_graph__x86_64",
+                "aarch64": "aya_x86_64_kernel__linux_graph__aarch64",
+                "armv7": "aya_x86_64_kernel__linux_graph__armv7"
+              },
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "variants": []
+            }
+          }
+        }
+      },
+      "os:osx,arch:aarch64": {
+        "bzlTransitiveDigest": "na4UlOQh7TTfsriDsAOwa5EHsZ/ammNAXPT6dx+DB5A=",
+        "usagesDigest": "2mSwgPlGVWZI94nGTJLYCnlgX49AwY+Eg/ZaMra5PGQ=",
+        "recordedInputs": [
+          "REPO_MAPPING:,aya_linux_6_18_2 +linux_source_repository+aya_linux_6_18_2",
+          "REPO_MAPPING:,llvm llvm+0.8.27",
+          "REPO_MAPPING:linux.bzl+,llvm llvm+0.8.14",
+          "REPO_MAPPING:linux.bzl+,platforms platforms",
+          "REPO_MAPPING:llvm+0.8.14,llvm-toolchain-minimal-22.1.8-darwin-arm64 llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64"
+        ],
+        "generatedRepoSpecs": {
+          "aya_aarch64_kernel__linux_graph__x86_64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_aarch64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "x86_64",
+              "linux_arch": "x86",
+              "target_triple": "x86_64-linux-gnu"
+            }
+          },
+          "aya_aarch64_kernel__linux_graph__aarch64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_aarch64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "aarch64",
+              "linux_arch": "arm64",
+              "target_triple": "aarch64-linux-gnu"
+            }
+          },
+          "aya_aarch64_kernel__linux_graph__armv7": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_aarch64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "armv7",
+              "linux_arch": "arm",
+              "target_triple": "arm-linux-gnueabi"
+            }
+          },
+          "aya_aarch64_kernel": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_extension.bzl%_linux_image_facade_repository",
+            "attributes": {
+              "graph_repos": {
+                "x86_64": "aya_aarch64_kernel__linux_graph__x86_64",
+                "aarch64": "aya_aarch64_kernel__linux_graph__aarch64",
+                "armv7": "aya_aarch64_kernel__linux_graph__armv7"
+              },
+              "platform": "@@llvm+0.8.27//platforms:linux_arm64",
+              "variants": []
+            }
+          },
+          "aya_x86_64_kernel__linux_graph__x86_64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_x86_64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "x86_64",
+              "linux_arch": "x86",
+              "target_triple": "x86_64-linux-gnu"
+            }
+          },
+          "aya_x86_64_kernel__linux_graph__aarch64": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_x86_64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "aarch64",
+              "linux_arch": "arm64",
+              "target_triple": "aarch64-linux-gnu"
+            }
+          },
+          "aya_x86_64_kernel__linux_graph__armv7": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_repository.bzl%linux_image",
+            "attributes": {
+              "config": "@@//test/kernel:aya_x86_64.config",
+              "config_mode": "allnoconfig",
+              "overlays": {},
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "probe_cc": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/clang",
+              "probe_ld": "@@llvm+0.8.14+llvm_toolchain_minimal+llvm-toolchain-minimal-22.1.8-darwin-arm64//:bin/ld.lld",
+              "source": "@@+linux_source_repository+aya_linux_6_18_2//:Kconfig",
+              "target_profile": "armv7",
+              "linux_arch": "arm",
+              "target_triple": "arm-linux-gnueabi"
+            }
+          },
+          "aya_x86_64_kernel": {
+            "repoRuleId": "@@linux.bzl+//internal:linux_image_extension.bzl%_linux_image_facade_repository",
+            "attributes": {
+              "graph_repos": {
+                "x86_64": "aya_x86_64_kernel__linux_graph__x86_64",
+                "aarch64": "aya_x86_64_kernel__linux_graph__aarch64",
+                "armv7": "aya_x86_64_kernel__linux_graph__armv7"
+              },
+              "platform": "@@llvm+0.8.27//platforms:linux_x86_64",
+              "variants": []
+            }
+          }
+        }
+      }
+    },
     "@@pybind11_bazel+//:internal_configure.bzl%internal_configure_extension": {
       "general": {
         "bzlTransitiveDigest": "BsgERqYptkJeeC8wFaLj251IoTZTSy/58WA6kVp0q8I=",
@@ -485,6 +743,35 @@
         }
       }
     },
+    "@@rules_bison+//bison/internal:default_toolchain_ext.bzl%default_toolchain_ext": {
+      "general": {
+        "bzlTransitiveDigest": "dlrkPesfcnFwHilepqP9ieGdcn6SnaxA/FRcRn9l774=",
+        "usagesDigest": "kBaCLGnVttF2Hz+6YD1dzUpcKdWLHSFl/3h0+mPfxMw=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "bison_v3.3.2": {
+            "repoRuleId": "@@rules_bison+//bison/rules:bison_repository.bzl%bison_repository",
+            "attributes": {
+              "version": "3.3.2"
+            }
+          },
+          "bison": {
+            "repoRuleId": "@@rules_bison+//bison/rules:bison_toolchain_repository.bzl%bison_toolchain_repository",
+            "attributes": {
+              "bison_repository": "@bison_v3.3.2"
+            }
+          }
+        },
+        "moduleExtensionMetadata": {
+          "explicitRootModuleDirectDeps": [
+            "bison"
+          ],
+          "explicitRootModuleDirectDevDeps": [],
+          "useAllRepos": "NO",
+          "reproducible": false
+        }
+      }
+    },
     "@@rules_buf+//buf:extensions.bzl%buf": {
       "general": {
         "bzlTransitiveDigest": "tQHciQbZBDtHAn0xVQX53tmNmPzxzLDgQIJ9liFXdxM=",
@@ -500,6 +787,35 @@
               "sha256": "1b37b75dc0a777a0cba17fa2604bc9906e55bb4c578823d8b7a8fe3fc9fe4439"
             }
           }
+        }
+      }
+    },
+    "@@rules_flex+//flex/internal:default_toolchain_ext.bzl%default_toolchain_ext": {
+      "general": {
+        "bzlTransitiveDigest": "N7zM4XDqpIYBtt0DhdgpWMpP91wlndN5XOpIUU0IiUc=",
+        "usagesDigest": "ZZBq14MWGSERijKxcHRMJGU9sR8XcxkhS79OZB2Bz6k=",
+        "recordedInputs": [],
+        "generatedRepoSpecs": {
+          "flex_v2.6.4": {
+            "repoRuleId": "@@rules_flex+//flex/rules:flex_repository.bzl%flex_repository",
+            "attributes": {
+              "version": "2.6.4"
+            }
+          },
+          "flex": {
+            "repoRuleId": "@@rules_flex+//flex/rules:flex_toolchain_repository.bzl%flex_toolchain_repository",
+            "attributes": {
+              "flex_repository": "@flex_v2.6.4"
+            }
+          }
+        },
+        "moduleExtensionMetadata": {
+          "explicitRootModuleDirectDeps": [
+            "flex"
+          ],
+          "explicitRootModuleDirectDevDeps": [],
+          "useAllRepos": "NO",
+          "reproducible": false
         }
       }
     },
@@ -562,8 +878,8 @@
     },
     "@@rules_m4+//m4/internal:default_toolchain_ext.bzl%default_toolchain_ext": {
       "general": {
-        "bzlTransitiveDigest": "tdX+2sxsI0cUAT/hNag1pWuAZVRyakmuNkW1hjVYEqA=",
-        "usagesDigest": "Ajj5C5Smb9328fDq6XiGNG7n46AVKp8cwF+3Rli07AA=",
+        "bzlTransitiveDigest": "f9QX0T4bok6chCgsab761GzOe+jiOgtDXkPKcF8kSgc=",
+        "usagesDigest": "mAPTbsLqgPwbTIUSgrD4eVzTGI+BCmgG19qxyiT7qNY=",
         "recordedInputs": [],
         "generatedRepoSpecs": {
           "m4_v1.4.18": {

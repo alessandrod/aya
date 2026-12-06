@@ -4,30 +4,33 @@ module(
 )
 
 bazel_dep(name = "aspect_rules_lint", version = "2.9.1", dev_dependency = True)
-
 bazel_dep(name = "bazel_lib", version = "3.9.0")
+
 bazel_dep(name = "bazel_skylib", version = "1.9.2")
 
 bazel_dep(name = "buildifier_prebuilt", version = "10.2.0", dev_dependency = True)
-
-# The archive_override below supplies the exact unpublished linux.bzl revision.
-bazel_dep(name = "linux.bzl", version = "0.0.0", dev_dependency = True)
+bazel_dep(name = "linux.bzl", version = "0.0.5", dev_dependency = True)
 
 # libbpf supplies headers and libraries for the C BPF integration-test objects.
 bazel_dep(name = "libbpf", version = "1.7.0.bcr.2")
 
 # The LLVM toolchain compiles C BPF objects and the integration VM kernels.
 bazel_dep(name = "llvm", version = "0.8.27")
+multiple_version_override(
+    module_name = "llvm",
+    versions = [
+        "0.8.14",
+        "0.8.27",
+    ],
+)
 
-# CONFIG_DEBUG_INFO_BTF requires pahole when linking the integration VM kernels.
-bazel_dep(name = "pahole", version = "1.31")
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "rules_cc", version = "0.2.29")
 
 # Linux kernel assembly generators use the static Perl interpreter.
 bazel_dep(name = "rules_perl", version = "2.1.0", dev_dependency = True)
-
 bazel_dep(name = "rules_qemu", version = "0.3.0")
+
 bazel_dep(name = "rules_rs", version = "0.2.6")
 
 # with_cfg.bzl applies the BPF target settings to Rust and C BPF targets.
@@ -49,15 +52,17 @@ single_version_override(
     patches = ["//bazel:buildifier_prebuilt_runfiles.patch"],
 )
 
-# Pin the linux.bzl revision that provides the deterministic C initramfs rule.
-archive_override(
+# Resolve Perl for the execution platform. linux.bzl's generator remains on
+# its LLVM 22 capability baseline while Aya's kernel actions use LLVM 23.
+# TODO: Remove linux_sort_mcount.patch after the fix is released by linux.bzl.
+single_version_override(
     module_name = "linux.bzl",
-    integrity = "sha256-2gveHVEG4EE5x3N4kDnUftB7ed/6RRFslFwDquObqRg=",
     patch_strip = 1,
-    # Resolve Perl for the worker that generates assembly for the guest.
-    patches = ["//bazel:linux_perl_exec_toolchain.patch"],
-    strip_prefix = "linux.bzl-e18628f3e177022c2ff0cf93a2e5f2d408f7d2fc",
-    urls = ["https://github.com/hermeticbuild/linux.bzl/archive/e18628f3e177022c2ff0cf93a2e5f2d408f7d2fc.tar.gz"],
+    patches = [
+        "//bazel:linux_perl_exec_toolchain.patch",
+        "//bazel:linux_sort_mcount.patch",
+    ],
+    version = "0.0.5",
 )
 
 # @rules_rs creates @rules_rust here; generated BUILD files and .bazelrc labels
@@ -103,9 +108,12 @@ qemu.system_toolchain(
 use_repo(qemu, "qemu_system_toolchains", "qemu_user_toolchains")
 
 register_toolchains(
-    "@copy_to_directory_toolchains//:all",
     "@default_rust_toolchains//...",
     "@llvm//toolchain:all",
+)
+
+register_toolchains(
+    "@copy_to_directory_toolchains//:all",
     "@qemu_system_toolchains//:all",
 )
 
@@ -158,57 +166,37 @@ exports_files(
 )
 use_repo(crate, "crates")
 
-# Use one integrity-pinned Linux source archive for both integration VM
-# architectures.
-linux_kernel = use_extension("@linux.bzl//:linux.bzl", "linux_kernel", dev_dependency = True)
-linux_kernel.archive(
+linux_source_repository = use_repo_rule(
+    "@linux.bzl//:linux.bzl",
+    "linux_source_repository",
+)
+
+linux_source_repository(
     name = "aya_linux_6_18_2",
+    dev_dependency = True,
     integrity = "sha256-VYxrurdJSSs0+Zgn/oB7ADmnRGk8IdOn4Ds6SO2quWo=",
     strip_prefix = "linux-6.18.2",
     urls = ["https://cdn.kernel.org/pub/linux/kernel/v6.x/linux-6.18.2.tar.xz"],
+    version = "6.18.2",
 )
 
-# Convert each requested Kconfig fragment into a KconfigInfo repository.
-linux_kernel.kconfig(
-    name = "aya_aarch64_kconfig",
-    config = "//test/kernel:aya_aarch64.config",
-)
-linux_kernel.kconfig(
-    name = "aya_x86_64_kconfig",
-    config = "//test/kernel:aya_x86_64.config",
-)
-
-# Generate architecture-specific compact Kbuild metadata from
-# aya_aarch64.config and aya_x86_64.config.
-# linux.bzl encodes pahole 1.31 as "131" for the CONFIG_DEBUG_INFO_BTF probe;
-# keep this value synchronized with bazel_dep(name = "pahole") above.
-# TODO(https://github.com/hermeticbuild/linux.bzl/issues/6): Teach linux.bzl to
-# derive pahole_version from the pahole toolchain.
-linux_kernel.compact(
-    name = "aya_aarch64_compact",
+linux_images = use_extension("@linux.bzl//:extensions.bzl", "linux_images", dev_dependency = True)
+linux_images.image(
+    name = "aya_aarch64_kernel",
     config = "//test/kernel:aya_aarch64.config",
     config_mode = "allnoconfig",
-    config_name = "aarch64",
-    kernel_name = "aya_kernel",
-    kernel_package = "test/kernel",
-    probe_values = {"pahole_version": "131"},
-    source_repo = "aya_linux_6_18_2",
+    platform = "@llvm//platforms:linux_arm64",
+    source = "@aya_linux_6_18_2//:Kconfig",
 )
-linux_kernel.compact(
-    name = "aya_x86_64_compact",
+linux_images.image(
+    name = "aya_x86_64_kernel",
     config = "//test/kernel:aya_x86_64.config",
     config_mode = "allnoconfig",
-    config_name = "x86_64",
-    kernel_name = "aya_kernel",
-    kernel_package = "test/kernel",
-    probe_values = {"pahole_version": "131"},
-    source_repo = "aya_linux_6_18_2",
+    platform = "@llvm//platforms:linux_x86_64",
+    source = "@aya_linux_6_18_2//:Kconfig",
 )
 use_repo(
-    linux_kernel,
-    "aya_aarch64_compact",
-    "aya_aarch64_kconfig",
-    "aya_linux_6_18_2",
-    "aya_x86_64_compact",
-    "aya_x86_64_kconfig",
+    linux_images,
+    "aya_aarch64_kernel",
+    "aya_x86_64_kernel",
 )

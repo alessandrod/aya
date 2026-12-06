@@ -1,0 +1,251 @@
+Teach sorttable actions to use the mcount-enabled host tool when the resolved
+kernel config enables build-time mcount sorting. Without Kbuild's
+MCOUNT_SORT_ENABLED define, scripts/sorttable leaves __mcount_loc unsorted and
+dynamic ftrace cannot find valid functions.
+
+Upstream: pending
+
+diff --git a/internal/arm64_host_tools.bzl b/internal/arm64_host_tools.bzl
+index 36a223c..2f72d81 100644
+--- a/internal/arm64_host_tools.bzl
++++ b/internal/arm64_host_tools.bzl
+@@ -77,6 +77,7 @@ def linux_arm64_host_tools(
+         source_repo = source_repo,
+         source_root = common.source_root,
+         source_tree = common.source_tree,
++        sorttable_mcount_tool = common.sorttable_mcount_tool,
+         sorttable_tool = common.sorttable_tool,
+         vdsomunge_tool = package_label(vdsomunge_tool),
+     )
+@@ -126,6 +127,7 @@ def linux_arm64_configured_host_tools(
+         source_repo = shared.source_repo,
+         source_root = source_root,
+         source_tree = source_tree,
++        sorttable_mcount_tool = shared.sorttable_mcount_tool,
+         sorttable_tool = shared.sorttable_tool,
+         vdsomunge_tool = shared.vdsomunge_tool,
+     )
+diff --git a/internal/cmd/sorttablerun/main.go b/internal/cmd/sorttablerun/main.go
+index dd26ec5..cabba46 100644
+--- a/internal/cmd/sorttablerun/main.go
++++ b/internal/cmd/sorttablerun/main.go
+@@ -15,6 +15,7 @@ func main() {
+ 	config := flag.String("config", "", "resolved Linux .config")
+ 	nm := flag.String("nm", "", "llvm-nm executable")
+ 	sorttable := flag.String("sorttable", "", "sorttable executable")
++	sorttableMcount := flag.String("sorttable_mcount", "", "sorttable executable with mcount sorting enabled")
+ 	in := flag.String("in", "", "input vmlinux")
+ 	nmOut := flag.String("nm_out", "", "output llvm-nm data")
+ 	out := flag.String("out", "", "output vmlinux")
+@@ -24,14 +25,14 @@ func main() {
+ 		fmt.Fprintln(os.Stderr, "-config, -nm, -in, -nm_out, and -out are required")
+ 		os.Exit(2)
+ 	}
+-	if err := run(*config, *nm, *sorttable, *in, *nmOut, *out); err != nil {
++	if err := run(*config, *nm, *sorttable, *sorttableMcount, *in, *nmOut, *out); err != nil {
+ 		fmt.Fprintf(os.Stderr, "sorttablerun: %v\n", err)
+ 		os.Exit(1)
+ 	}
+ }
+ 
+-func run(configPath, nmPath, sorttablePath, inPath, nmOutPath, outPath string) error {
+-	enabled, err := configEnabled(configPath, "CONFIG_BUILDTIME_TABLE_SORT")
++func run(configPath, nmPath, sorttablePath, sorttableMcountPath, inPath, nmOutPath, outPath string) error {
++	enabled, sorttablePath, err := selectSorttable(configPath, sorttablePath, sorttableMcountPath)
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -41,9 +42,6 @@ func run(configPath, nmPath, sorttablePath, inPath, nmOutPath, outPath string) e
+ 	if !enabled {
+ 		return os.WriteFile(nmOutPath, nil, 0o644)
+ 	}
+-	if sorttablePath == "" {
+-		return fmt.Errorf("CONFIG_BUILDTIME_TABLE_SORT=y requires sorttable")
+-	}
+ 	if err := writeCommandOutput(nmOutPath, nmPath, "-S", inPath); err != nil {
+ 		return err
+ 	}
+@@ -57,6 +55,30 @@ func run(configPath, nmPath, sorttablePath, inPath, nmOutPath, outPath string) e
+ 	return cmd.Run()
+ }
+ 
++func selectSorttable(configPath, sorttablePath, sorttableMcountPath string) (bool, string, error) {
++	enabled, err := configEnabled(configPath, "CONFIG_BUILDTIME_TABLE_SORT")
++	if err != nil {
++		return false, "", err
++	}
++	if !enabled {
++		return false, "", nil
++	}
++	mcountEnabled, err := configEnabled(configPath, "CONFIG_BUILDTIME_MCOUNT_SORT")
++	if err != nil {
++		return false, "", err
++	}
++	if mcountEnabled {
++		sorttablePath = sorttableMcountPath
++	}
++	if sorttablePath == "" {
++		if mcountEnabled {
++			return false, "", fmt.Errorf("CONFIG_BUILDTIME_MCOUNT_SORT=y requires mcount-enabled sorttable")
++		}
++		return false, "", fmt.Errorf("CONFIG_BUILDTIME_TABLE_SORT=y requires sorttable")
++	}
++	return true, sorttablePath, nil
++}
++
+ func configEnabled(path, key string) (bool, error) {
+ 	file, err := os.Open(path)
+ 	if err != nil {
+diff --git a/internal/common_host_tools.bzl b/internal/common_host_tools.bzl
+index b1c2def..107d0d9 100644
+--- a/internal/common_host_tools.bzl
++++ b/internal/common_host_tools.bzl
+@@ -35,6 +35,20 @@ _RESOLVE_BTFIDS_COPTS = [
+     "-Wno-unused-variable",
+ ]
+ 
++def _sorttable_tool(name, source_repo, copts = [], linkopts = [], visibility = None):
++    cc_binary(
++        name = name,
++        copts = copts,
++        linkopts = linkopts,
++        srcs = [source_label(source_repo, "scripts/sorttable.c")],
++        visibility = visibility,
++        deps = [
++            Label("@elfutils//:elf"),
++            source_label(source_repo, "scripts_headers_cc"),
++            source_label(source_repo, "tools_headers_cc"),
++        ],
++    )
++
+ def linux_common_host_tools(
+         name,
+         source_repo,
+@@ -53,6 +67,7 @@ def linux_common_host_tools(
+     genksyms_tool = target_prefix + "_genksyms_tool"
+     kallsyms_tool = target_prefix + "_kallsyms_tool"
+     resolve_btfids_tool = target_prefix + "_resolve_btfids_tool"
++    sorttable_mcount_tool = target_prefix + "_sorttable_mcount_tool"
+     sorttable_tool = target_prefix + "_sorttable_tool"
+ 
+     genksyms_dir = target_prefix + ".genksyms"
+@@ -106,15 +121,18 @@ def linux_common_host_tools(
+         deps = [source_label(source_repo, "scripts_headers_cc")],
+     )
+ 
+-    cc_binary(
++    _sorttable_tool(
+         name = sorttable_tool,
+-        srcs = [source_label(source_repo, "scripts/sorttable.c")],
++        source_repo = source_repo,
++        visibility = visibility,
++    )
++
++    _sorttable_tool(
++        name = sorttable_mcount_tool,
++        copts = ["-DMCOUNT_SORT_ENABLED"],
++        linkopts = ["-pthread"],
++        source_repo = source_repo,
+         visibility = visibility,
+-        deps = [
+-            Label("@elfutils//:elf"),
+-            source_label(source_repo, "scripts_headers_cc"),
+-            source_label(source_repo, "tools_headers_cc"),
+-        ],
+     )
+ 
+     cc_binary(
+@@ -136,6 +154,7 @@ def linux_common_host_tools(
+         genksyms_tool = package_label(genksyms_tool),
+         kallsyms_tool = package_label(kallsyms_tool),
+         resolve_btfids_tool = package_label(resolve_btfids_tool),
++        sorttable_mcount_tool = package_label(sorttable_mcount_tool),
+         sorttable_tool = package_label(sorttable_tool),
+         source_asn1_compiler = package_label(asn1_compiler),
+         source_label_package = source_label_package(source_repo),
+diff --git a/internal/generic_host_tools.bzl b/internal/generic_host_tools.bzl
+index f5a8343..95886cd 100644
+--- a/internal/generic_host_tools.bzl
++++ b/internal/generic_host_tools.bzl
+@@ -111,6 +111,7 @@ def _linux_generic_host_tools(
+         "source_repo": source_repo,
+         "source_root": common.source_root,
+         "source_tree": common.source_tree,
++        "sorttable_mcount_tool": common.sorttable_mcount_tool,
+         "sorttable_tool": common.sorttable_tool,
+     }
+     if vdsomunge_tool:
+@@ -154,6 +155,7 @@ def _linux_generic_configured_host_tools(
+         "source_repo": shared.source_repo,
+         "source_root": source_root,
+         "source_tree": source_tree,
++        "sorttable_mcount_tool": shared.sorttable_mcount_tool,
+         "sorttable_tool": shared.sorttable_tool,
+     }
+     if arch == "arm":
+diff --git a/internal/kernel_repository_targets.bzl b/internal/kernel_repository_targets.bzl
+index 77a7fc5..6aa55ea 100644
+--- a/internal/kernel_repository_targets.bzl
++++ b/internal/kernel_repository_targets.bzl
+@@ -145,6 +145,7 @@ def _define_core_outputs(
+         "pahole": Label("@pahole//:pahole"),
+         "resolve_btfids_tool": host_tools.resolve_btfids_tool,
+         "rust_sdk": ":" + rust_sdk,
++        "sorttable_mcount_tool": host_tools.sorttable_mcount_tool,
+         "sorttable_tool": host_tools.sorttable_tool,
+         "source_root": _source_label(source_repo, "Kconfig"),
+         "source_tree": _source_tree_inputs(source_repo),
+diff --git a/internal/linux_objects.bzl b/internal/linux_objects.bzl
+index b518956..f6bce4f 100644
+--- a/internal/linux_objects.bzl
++++ b/internal/linux_objects.bzl
+@@ -7622,12 +7622,17 @@ def _linux_sorttable(ctx, cc_toolchain, config, input):
+     tools = [llvm_nm]
+     if ctx.executable.sorttable_tool:
+         tools.append(ctx.attr.sorttable_tool[DefaultInfo].files_to_run)
++    if ctx.executable.sorttable_mcount_tool:
++        tools.append(ctx.attr.sorttable_mcount_tool[DefaultInfo].files_to_run)
+     args = ctx.actions.args()
+     args.add("-config", config.config)
+     args.add("-nm", llvm_nm)
+     if ctx.executable.sorttable_tool:
+         args.add("-sorttable")
+         args.add(ctx.executable.sorttable_tool)
++    if ctx.executable.sorttable_mcount_tool:
++        args.add("-sorttable_mcount")
++        args.add(ctx.executable.sorttable_mcount_tool)
+     args.add("-in", input)
+     args.add("-nm_out", nm_out)
+     args.add("-out", out)
+@@ -8326,6 +8331,11 @@ linux_vmlinux = rule(
+             doc = "Kernel-source-specific scripts/sorttable executable. Required when BUILDTIME_TABLE_SORT is enabled.",
+             executable = True,
+         ),
++        "sorttable_mcount_tool": attr.label(
++            cfg = "exec",
++            doc = "Kernel-source-specific scripts/sorttable executable with MCOUNT_SORT_ENABLED. Required when BUILDTIME_MCOUNT_SORT is enabled.",
++            executable = True,
++        ),
+         "_btfmutate": attr.label(
+             cfg = "exec",
+             default = Label("//internal/cmd/btfmutate"),
+diff --git a/internal/x86_host_tools.bzl b/internal/x86_host_tools.bzl
+index dfbcf48..9c9d8f0 100644
+--- a/internal/x86_host_tools.bzl
++++ b/internal/x86_host_tools.bzl
+@@ -359,6 +359,7 @@ def linux_x86_host_tools(
+         source_repo = source_repo,
+         source_root = common.source_root,
+         source_tree = common.source_tree,
++        sorttable_mcount_tool = common.sorttable_mcount_tool,
+         sorttable_tool = common.sorttable_tool,
+         x86_relocs_tool = package_label(relocs_tool),
+     )
+@@ -419,6 +420,7 @@ def linux_x86_configured_host_tools(
+         source_repo = shared.source_repo,
+         source_root = source_root,
+         source_tree = source_tree,
++        sorttable_mcount_tool = shared.sorttable_mcount_tool,
+         sorttable_tool = shared.sorttable_tool,
+         x86_relocs_tool = shared.x86_relocs_tool,
+     )

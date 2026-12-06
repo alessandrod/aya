@@ -1,4 +1,3 @@
-load("@linux.bzl//:linux.bzl", "linux")
 load("//bazel:starlark_sources.bzl", "starlark_sources")
 
 package(default_visibility = ["//visibility:public"])
@@ -8,42 +7,28 @@ exports_files([
     "aya_x86_64.config",
 ])
 
-# linux.bzl encodes pahole 1.31 as "131". Keep this synchronized with
-# bazel_dep(name = "pahole", version = "1.31") in MODULE.bazel.
-_PAHOLE_VERSION = "131"
-
-# MODULE.bazel declares this integrity-pinned Linux 6.18.2 repository.
-_LINUX_SOURCE_REPOSITORY = "@aya_linux_6_18_2"
-
-linux(
+alias(
     name = "aya_kernel",
-    compact_repos = {
-        "aarch64": "@aya_aarch64_compact",
-        "x86_64": "@aya_x86_64_compact",
-    },
-    config = {
-        "aarch64": "@aya_aarch64_kconfig//:kconfig",
-        "x86_64": "@aya_x86_64_kconfig//:kconfig",
-    },
-    config_mode = "allnoconfig",
-    pahole = "@pahole//:pahole",
-    probe_values = {"pahole_version": _PAHOLE_VERSION},
-    source_repo = _LINUX_SOURCE_REPOSITORY,
-)
-
-filegroup(
-    name = "aya_kernel_config",
-    srcs = select({
-        "@platforms//cpu:aarch64": [":aya_kernel_aarch64_config"],
-        "@platforms//cpu:x86_64": [":aya_kernel_x86_64_config"],
+    actual = select({
+        "@platforms//cpu:aarch64": "@aya_aarch64_kernel//:kernel",
+        "@platforms//cpu:x86_64": "@aya_x86_64_kernel//:kernel",
     }),
-    output_group = "config",
 )
 
-filegroup(
+alias(
+    name = "aya_kernel_config",
+    actual = select({
+        "@platforms//cpu:aarch64": "@aya_aarch64_kernel//:config",
+        "@platforms//cpu:x86_64": "@aya_x86_64_kernel//:config",
+    }),
+)
+
+alias(
     name = "aya_kernel_system_map",
-    srcs = [":aya_kernel.vm_linux"],
-    output_group = "system_map",
+    actual = select({
+        "@platforms//cpu:aarch64": "@aya_aarch64_kernel//:system_map",
+        "@platforms//cpu:x86_64": "@aya_x86_64_kernel//:system_map",
+    }),
 )
 
 starlark_sources()
