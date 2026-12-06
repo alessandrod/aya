@@ -302,6 +302,7 @@ pub mod test_run {
     pub const XDP_MODIFY_LEN: usize = 16;
 
     pub const CHANGE_HEAD_LEN: usize = 14;
+    pub const SKB_LOAD_BYTES: [u8; 2] = [0x12, 0x34];
     pub const CHANGE_HEAD_VAL: u8 = 0xBB;
     pub const CHANGE_TAIL_GROW_LEN: u32 = 32;
     pub const CHANGE_TAIL_SHRINK_LEN: u32 = 20;

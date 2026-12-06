@@ -7,7 +7,7 @@ use aya::{
 };
 use integration_common::test_run::{
     CHANGE_HEAD_LEN, CHANGE_HEAD_VAL, CHANGE_TAIL_GROW_LEN, CHANGE_TAIL_SHRINK_LEN, IF_INDEX,
-    XDP_MODIFY_LEN, XDP_MODIFY_VAL,
+    SKB_LOAD_BYTES, XDP_MODIFY_LEN, XDP_MODIFY_VAL,
 };
 
 // https://github.com/torvalds/linux/blob/8fdb05de0/tools/testing/selftests/bpf/prog_tests/xdp_context_test_run.c#L48
@@ -185,7 +185,9 @@ fn test_socket_filter_test_run() {
         .unwrap();
     prog.load().unwrap();
 
-    let data_in = vec![0u8; PKT_V4_SIZE];
+    let mut data_in = vec![0u8; PKT_V4_SIZE];
+    data_in[PKT_ETH_HDR_SIZE..PKT_ETH_HDR_SIZE + SKB_LOAD_BYTES.len()]
+        .copy_from_slice(&SKB_LOAD_BYTES);
     let mut data_out = vec![0u8; PKT_V4_SIZE];
 
     let opts = TestRunOptions {

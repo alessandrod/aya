@@ -11,7 +11,7 @@ use aya_ebpf::{
 };
 use integration_common::test_run::{
     CHANGE_HEAD_LEN, CHANGE_HEAD_VAL, CHANGE_TAIL_GROW_LEN, CHANGE_TAIL_SHRINK_LEN, IF_INDEX,
-    XDP_MODIFY_LEN, XDP_MODIFY_VAL,
+    SKB_LOAD_BYTES, XDP_MODIFY_LEN, XDP_MODIFY_VAL,
 };
 #[cfg(not(test))]
 extern crate ebpf_panic;
@@ -30,7 +30,32 @@ const fn test_xdp(_ctx: XdpContext) -> u32 {
 
 #[socket_filter]
 fn test_sock_filter(ctx: SkBuffContext) -> i64 {
-    ctx.len().into()
+    let len = ctx.len();
+    let Ok(end) = usize::try_from(len) else {
+        return -1;
+    };
+    let mut dst = [0; SKB_LOAD_BYTES.len()];
+    // A buffer shorter than the packet receives only its first bytes.
+    if ctx.load_bytes(0, &mut dst) != Ok(SKB_LOAD_BYTES.len()) {
+        return -1;
+    }
+    if dst != SKB_LOAD_BYTES {
+        return -1;
+    }
+
+    // Reading at the end of the packet or into an empty buffer succeeds.
+    if ctx.load_bytes(end, &mut dst) != Ok(0) {
+        return -1;
+    }
+    if ctx.load_bytes(0, &mut []) != Ok(0) {
+        return -1;
+    }
+
+    // Offsets past the end of the packet are invalid.
+    if ctx.load_bytes(end + 1, &mut dst) != Err(-1) {
+        return -1;
+    }
+    i64::from(len)
 }
 
 #[classifier]
