@@ -4,11 +4,42 @@ use assert_matches::assert_matches;
 use aya::{
     EbpfLoader,
     maps::{MapError, SkStorage},
-    programs::{CgroupAttachMode, CgroupSockAddr},
+    programs::{CgroupAttachMode, CgroupSockAddr, CgroupSockAddrAttachType},
     test_helpers::{Cgroup, NetNsGuard},
 };
 use integration_common::sk_storage::{Ip, Value};
 use test_log::test;
+
+#[test]
+fn cgroup_sock_addr_from_pin_attach() {
+    let pins = tempfile::Builder::new()
+        .prefix("aya_cgroup_sock_addr_")
+        .tempdir_in("/sys/fs/bpf")
+        .unwrap();
+    let pin = pins.path().join("connect4");
+    {
+        let mut ebpf = EbpfLoader::new().load(crate::SK_STORAGE).unwrap();
+        let program: &mut CgroupSockAddr = ebpf
+            .program_mut("sk_storage_connect4")
+            .unwrap()
+            .try_into()
+            .unwrap();
+        program.load().unwrap();
+        program.pin(&pin).unwrap();
+    }
+
+    let root = Cgroup::root().unwrap();
+    let cgroup = root
+        .create_child("aya-test-pinned-cgroup-sock-addr")
+        .unwrap();
+    let cgroup_fd = cgroup.fd().unwrap();
+    let mut program = CgroupSockAddr::from_pin(&pin, CgroupSockAddrAttachType::Connect4).unwrap();
+    let link = program
+        .attach(&cgroup_fd, CgroupAttachMode::Single)
+        .unwrap();
+    program.detach(link).unwrap();
+    pins.close().unwrap();
+}
 
 #[test]
 fn sk_storage_connect() {
