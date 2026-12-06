@@ -1,6 +1,9 @@
 # See https://bazel.build/reference/command-line-reference for an explanation
 # of flags, or ask zbarsky :)
 
+# Cache reproducible external repositories when a remote cache is configured.
+startup --experimental_remote_repo_contents_cache
+
 common --test_output=errors
 
 # Tell @apple_support and @rules_cc modules that we are not interested in

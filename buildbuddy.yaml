@@ -13,9 +13,9 @@ actions:
       - run: bash .github/scripts/ci-bazel.sh query --config=remote
   - name: Bazel (Linux)
     triggers: *triggers
-    # The test graph extracts the Rust compiler sources for BPF targets.
+    # A cold repository cache can require unpacking the Rust compiler sources.
     resource_requests: &bazel_test_resources
-      disk: 24GB
+      disk: 48GB
       memory: 12GB
     steps:
       - run: bash .github/scripts/ci-bazel.sh test --config=remote
