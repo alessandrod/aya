@@ -90,7 +90,7 @@ object = { version = "0.41", default-features = false }
 once_cell = { version = "1.20.1", default-features = false }
 proc-macro2 = { version = "1", default-features = false }
 procfs = { version = "0.18.0", default-features = false }
-public-api = { version = "0.52.0", default-features = false }
+public-api = { version = "0.53.1", default-features = false }
 quote = { version = "1", default-features = false }
 rand = { version = "0.10", default-features = false }
 rbpf = { version = "0.4.0", default-features = false }
