@@ -648,7 +648,7 @@ impl<'a> EbpfLoader<'a> {
                 }
             }
             let inner_map_obj = inner_map.map(|(m, _)| m);
-            let mut map = if let Some(pin_path) = map_pin_path_by_name.get(name.as_str()) {
+            let map = if let Some(pin_path) = map_pin_path_by_name.get(name.as_str()) {
                 MapData::create_pinned_by_name(pin_path, map_obj, &name, btf_fd, inner_map_obj)?
             } else {
                 match map_obj.pinning() {
@@ -675,7 +675,6 @@ impl<'a> EbpfLoader<'a> {
                     }
                 }
             };
-            map.finalize()?;
             maps.insert(name, map);
         }
 

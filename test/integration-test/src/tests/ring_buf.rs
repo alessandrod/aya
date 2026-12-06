@@ -632,3 +632,42 @@ async fn ring_buf_pinned() {
         assert_matches!(ring_buf.next(), None);
     }
 }
+
+// Regression test for discarded records in a 2 GiB ring buffer, where the ring-offset mask
+// (`byte_size - 1 == 0x7fff_ffff`) overlaps `BPF_RINGBUF_DISCARD_BIT` (`1 << 30`).
+#[test_log::test]
+fn ring_buf_discard_2gib() {
+    if !cfg!(target_pointer_width = "64") {
+        eprintln!("skipping test - 2 GiB ring buffer requires 64-bit address space");
+        return;
+    }
+
+    const TWO_GIB: u32 = 1 << 31;
+    let variant = RING_BUF_VARIANTS[0];
+    let RingBufTest {
+        mut ring_buf,
+        regs,
+        bpf: _bpf,
+    } = RingBufTest::new_with_mutators(
+        variant,
+        |loader| {
+            loader.map_max_entries(variant.map, TWO_GIB);
+        },
+        |_bpf| {},
+    );
+
+    // Odd values are discarded by the probe; even values are submitted.
+    for v in [1, 2, 3, 4] {
+        ring_buf_trigger_ebpf_program(v);
+    }
+
+    for expected in [2u64, 4] {
+        let item = ring_buf.next().unwrap();
+        assert_eq!(item.as_ref(), expected.to_ne_bytes());
+    }
+    assert_matches!(ring_buf.next(), None);
+
+    let Registers { dropped, rejected } = regs.get(&0, 0).unwrap();
+    assert_eq!(dropped, 0);
+    assert_eq!(rejected, 2);
+}

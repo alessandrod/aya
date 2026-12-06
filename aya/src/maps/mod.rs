@@ -906,10 +906,12 @@ impl MapData {
                 io_error,
             }
         })?;
-        Ok(Self {
+        let mut map = Self {
             obj,
             fd: MapFd::from_fd(fd),
-        })
+        };
+        map.finalize()?;
+        Ok(map)
     }
 
     pub(crate) fn create_pinned_by_name<P: AsRef<Path>>(
